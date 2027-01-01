@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { type BaseColumnConfig, tableMinWidth } from "@table-kit/core";
+import { type BaseColumnConfig, tableMinWidth } from "table-kit-core";
 import {
   ColumnResizer,
   FillerBodyCell,
@@ -7,7 +7,7 @@ import {
   ResizableColgroup,
   TableFooter,
   TablePagination,
-} from "@table-kit/ui";
+} from "table-kit-ui";
 
 export interface RecipeColumn<K extends string> extends BaseColumnConfig<K> {
   /** 无排序语义的列不要设置 sortable，也不渲染假排序控件。 */

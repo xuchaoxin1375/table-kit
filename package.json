@@ -12,7 +12,16 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm --filter @table-kit/workbench verify:packages",
+    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm --filter table-kit-workbench verify:packages",
     "pack:packages": "pnpm build && node scripts/pack-packages.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuchaoxin1375/table-kit.git"
+  },
+  "homepage": "https://github.com/xuchaoxin1375/table-kit#readme",
+  "bugs": {
+    "url": "https://github.com/xuchaoxin1375/table-kit/issues"
   }
 }

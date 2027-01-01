@@ -3,10 +3,10 @@
   "compilerOptions": {
     "types": ["vite/client", "node"],
     "paths": {
-      "@table-kit/core": ["../../packages/table-core/src/index.ts"],
-      "@table-kit/ui": ["../../packages/table-ui/src/index.ts"],
-      "@table-kit/ui/*": ["../../packages/table-ui/src/*"],
-      "@table-kit/presets": ["../../packages/table-presets/src/index.ts"]
+      "table-kit-core": ["../../packages/table-core/src/index.ts"],
+      "table-kit-ui": ["../../packages/table-ui/src/index.ts"],
+      "table-kit-ui/*": ["../../packages/table-ui/src/*"],
+      "table-kit-presets": ["../../packages/table-presets/src/index.ts"]
     }
   },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]

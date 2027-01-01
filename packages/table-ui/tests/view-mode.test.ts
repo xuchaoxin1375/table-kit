@@ -6,7 +6,7 @@ import {
   resolveListViewMode,
   type ViewModeStorage,
   writeStoredListViewMode,
-} from "@table-kit/core";
+} from "table-kit-core";
 import { ViewModeToggle } from "../src/table/ViewModeToggle.js";
 
 function memoryStorage(initial: Record<string, string> = {}): ViewModeStorage & {

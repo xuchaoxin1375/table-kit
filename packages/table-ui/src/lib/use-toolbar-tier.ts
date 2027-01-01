@@ -4,7 +4,7 @@ import {
   resolveToolbarTier,
   type ToolbarTier,
   type ToolbarTierThresholds,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 /**
  * 按工具栏容器的实际像素宽度分档，而非按视口宽度猜测：

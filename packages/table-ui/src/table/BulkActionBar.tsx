@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { shouldOverflowBulkActions } from "@table-kit/core";
+import { shouldOverflowBulkActions } from "table-kit-core";
 import { useMediaQuery } from "../lib/use-media-query.js";
 import { AnchoredPopover, type PopoverDismissReason } from "../overlays/AnchoredPopover.js";
 import { Icon, type IconName } from "../ui/Icon.js";

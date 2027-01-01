@@ -7,7 +7,7 @@ import {
   type FilterConditionState,
   type FilterConditionDraft,
   draftToFilterConditionState,
-} from "@table-kit/core";
+} from "table-kit-core";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { AnchoredPopover, type PopoverDismissReason } from "../overlays/AnchoredPopover.js";
 import { Icon } from "../ui/Icon.js";

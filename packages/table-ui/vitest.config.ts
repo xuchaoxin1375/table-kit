@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@table-kit/core": fileURLToPath(new URL("../table-core/src/index.ts", import.meta.url)),
+      "table-kit-core": fileURLToPath(new URL("../table-core/src/index.ts", import.meta.url)),
     },
   },
   test: {

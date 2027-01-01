@@ -1,4 +1,4 @@
-import type { CardDisplayMode } from "@table-kit/core";
+import type { CardDisplayMode } from "table-kit-core";
 
 const OPTIONS: ReadonlyArray<{
   value: CardDisplayMode;

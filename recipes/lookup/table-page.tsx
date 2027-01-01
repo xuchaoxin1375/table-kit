@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { resolveTablePreset } from "@table-kit/presets";
+import { resolveTablePreset } from "table-kit-presets";
 import { RecipeTableShell, type RecipeTableShellProps } from "../shared/RecipeTableShell.js";
 
 export interface LookupTablePageProps<K extends string> extends RecipeTableShellProps<K> {

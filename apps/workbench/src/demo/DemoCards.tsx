@@ -1,5 +1,5 @@
-import type { CardDisplayMode } from "@table-kit/core";
-import { Icon } from "@table-kit/ui";
+import type { CardDisplayMode } from "table-kit-core";
+import { Icon } from "table-kit-ui";
 import {
   buildDemoCardFields,
   DEMO_CARD_DETAILED_KEYS,

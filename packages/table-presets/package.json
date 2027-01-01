@@ -1,5 +1,5 @@
 {
-  "name": "@table-kit/presets",
+  "name": "table-kit-presets",
   "version": "0.3.0",
   "type": "module",
   "sideEffects": false,
@@ -13,15 +13,36 @@
     "dist"
   ],
   "scripts": {
-    "build": "pnpm --filter @table-kit/core build && tsc -p tsconfig.build.json",
+    "build": "pnpm --filter table-kit-core build && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
-    "@table-kit/core": "workspace:*"
+    "table-kit-core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^7.0.0",
     "vitest": "^5.0.0"
+  },
+  "description": "Four-tier capability presets (basic, lookup, action, workbench) for table-kit.",
+  "license": "MIT",
+  "author": "xuchaoxin1375",
+  "keywords": [
+    "table",
+    "presets",
+    "react",
+    "table-kit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuchaoxin1375/table-kit.git",
+    "directory": "packages/table-presets"
+  },
+  "homepage": "https://github.com/xuchaoxin1375/table-kit#readme",
+  "bugs": {
+    "url": "https://github.com/xuchaoxin1375/table-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

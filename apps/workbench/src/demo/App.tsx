@@ -12,73 +12,73 @@ import {
   type BulkGuideListState,
   bulkGuideDisabledReason,
   bulkGuideSubText,
-} from "@table-kit/core";
-import type { CardDisplayMode } from "@table-kit/core";
-import type { FilterConditionState } from "@table-kit/core";
-import { matchesFilterConditions } from "@table-kit/core";
+} from "table-kit-core";
+import type { CardDisplayMode } from "table-kit-core";
+import type { FilterConditionState } from "table-kit-core";
+import { matchesFilterConditions } from "table-kit-core";
 import {
   createFilterConditionDraft,
   filterConditionStateTouchesField,
   removeFilterConditionAt,
-} from "@table-kit/core";
-import { downloadFilterCountsCsv, type FilterCountsExportPayload } from "@table-kit/core";
-import type { ColumnFilterOption } from "@table-kit/core";
-import { normalizeOrderedFilterValues, summarizeFilterValues } from "@table-kit/core";
-import { clampPage } from "@table-kit/core";
+} from "table-kit-core";
+import { downloadFilterCountsCsv, type FilterCountsExportPayload } from "table-kit-core";
+import type { ColumnFilterOption } from "table-kit-core";
+import { normalizeOrderedFilterValues, summarizeFilterValues } from "table-kit-core";
+import { clampPage } from "table-kit-core";
 import {
   invertSelectionIds,
   replaceSelectionIds,
   summarizeSelection,
   toggleSelectionIds,
-} from "@table-kit/core";
-import type { TablePrefsOptions } from "@table-kit/core";
-import { useTablePreferences } from "@table-kit/ui";
-import { useBulkMode } from "@table-kit/ui";
-import { useCardDisplayMode } from "@table-kit/ui";
-import { useStickyFooterHeight } from "@table-kit/ui";
-import { planToolbarOverflow } from "@table-kit/core";
-import { useToolbarTier } from "@table-kit/ui";
-import { useViewMode } from "@table-kit/ui";
-import type { ListViewMode } from "@table-kit/core";
-import { ColumnFilterPopover } from "@table-kit/ui";
-import { FilterConditionChips } from "@table-kit/ui";
+} from "table-kit-core";
+import type { TablePrefsOptions } from "table-kit-core";
+import { useTablePreferences } from "table-kit-ui";
+import { useBulkMode } from "table-kit-ui";
+import { useCardDisplayMode } from "table-kit-ui";
+import { useStickyFooterHeight } from "table-kit-ui";
+import { planToolbarOverflow } from "table-kit-core";
+import { useToolbarTier } from "table-kit-ui";
+import { useViewMode } from "table-kit-ui";
+import type { ListViewMode } from "table-kit-core";
+import { ColumnFilterPopover } from "table-kit-ui";
+import { FilterConditionChips } from "table-kit-ui";
 import {
   FilterConditionsPanel,
   type FilterConditionsPanelCloseReason,
-} from "@table-kit/ui";
+} from "table-kit-ui";
 import {
   FilterGroupTabsPanel,
   type FilterGroupTab,
-} from "@table-kit/ui";
-import type { PopoverDismissReason } from "@table-kit/ui";
-import { CardDetailPanel } from "@table-kit/ui";
-import { Dialog } from "@table-kit/ui";
+} from "table-kit-ui";
+import type { PopoverDismissReason } from "table-kit-ui";
+import { CardDetailPanel } from "table-kit-ui";
+import { Dialog } from "table-kit-ui";
 import {
   ToolbarInlineAction,
   ToolbarMoreSheet,
   type ToolbarMoreSheetItem,
-} from "@table-kit/ui";
-import { DisplayPanel } from "@table-kit/ui";
-import { CardDisplayModeToggle } from "@table-kit/ui";
+} from "table-kit-ui";
+import { DisplayPanel } from "table-kit-ui";
+import { CardDisplayModeToggle } from "table-kit-ui";
 import {
   BulkActionBar,
   type BulkActionMenuItem,
   BulkActionTrigger,
-} from "@table-kit/ui";
-import { RowContextMenu, type RowContextMenuEntry } from "@table-kit/ui";
+} from "table-kit-ui";
+import { RowContextMenu, type RowContextMenuEntry } from "table-kit-ui";
 import {
   SelectionScopeMenu,
   SelectionScopeTrigger,
-} from "@table-kit/ui";
-import { TableFooter } from "@table-kit/ui";
-import { TablePagination } from "@table-kit/ui";
-import { TableScrollbar } from "@table-kit/ui";
-import { useColumnAutoFit } from "@table-kit/ui";
-import { useColumnOrderDrag } from "@table-kit/ui";
-import { ViewModeToggle } from "@table-kit/ui";
-import { Chip } from "@table-kit/ui";
-import { Icon } from "@table-kit/ui";
-import { SplitButton } from "@table-kit/ui";
+} from "table-kit-ui";
+import { TableFooter } from "table-kit-ui";
+import { TablePagination } from "table-kit-ui";
+import { TableScrollbar } from "table-kit-ui";
+import { useColumnAutoFit } from "table-kit-ui";
+import { useColumnOrderDrag } from "table-kit-ui";
+import { ViewModeToggle } from "table-kit-ui";
+import { Chip } from "table-kit-ui";
+import { Icon } from "table-kit-ui";
+import { SplitButton } from "table-kit-ui";
 import { buildDemoCardFields, compactCardDetailKeys, DEMO_CARD_DETAILED_KEYS } from "./card-fields.js";
 import { DemoCards } from "./DemoCards.js";
 import { DemoTable, type DemoCapabilities } from "./DemoTable.js";

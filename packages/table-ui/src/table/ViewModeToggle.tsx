@@ -1,4 +1,4 @@
-import type { ListViewMode } from "@table-kit/core";
+import type { ListViewMode } from "table-kit-core";
 import { Icon, type IconName } from "../ui/Icon.js";
 
 const OPTIONS: ReadonlyArray<{

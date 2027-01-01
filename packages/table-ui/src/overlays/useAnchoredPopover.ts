@@ -2,7 +2,7 @@ import { type RefObject, useLayoutEffect } from "react";
 import {
   ANCHORED_POPOVER_REFRESH_EVENT,
   computeAnchoredPopoverHorizontal,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 type AnchoredTarget = { readonly current: HTMLElement | null };
 

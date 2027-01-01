@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { Icon } from "../ui/Icon.js";
-import { buildPaginationItems, clampPage } from "@table-kit/core";
+import { buildPaginationItems, clampPage } from "table-kit-core";
 
 export function TablePagination({
   page,

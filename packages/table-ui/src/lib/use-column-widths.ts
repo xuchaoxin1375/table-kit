@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type ColumnWidthSpec, clampColumnWidth, defaultColumnWidths } from "@table-kit/core";
+import { type ColumnWidthSpec, clampColumnWidth, defaultColumnWidths } from "table-kit-core";
 
 function loadWidths<K extends string>(
   storageKey: string,

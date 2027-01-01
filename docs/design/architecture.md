@@ -252,7 +252,7 @@ skill 设计单独见 [表格设计 skill 设计](table-design-skill.md)。
 
 ### 风险与待确认
 
-- **包名与分发**：`@table-kit/*`、个人 npm scope 或其他命名待确认；公开 npm、私有 registry 或 GitHub Release tarball 待确认。
+- **包名与分发**：`table-kit-*`、个人 npm scope 或其他命名待确认；公开 npm、私有 registry 或 GitHub Release tarball 待确认。
 - **样式类名**：第一阶段保持现有类名降低迁移风险，还是同步迁移到 `tk-` 命名空间；需要结合其他项目的样式冲突风险决定。
 - **skill 名称与归属**：工作名为 `table-design`；需确认是独立新 skill 还是作为 `admin-console-design` 的紧凑模式存在，并避免与 `admin-console-design` 产生两套冲突规则。
 - **首个迁移目标**：建议从 `TableParts`、`ColumnResizer`、`TableFooter`、`TablePagination`、`AnchoredPopover` 等跨页原语开始，再迁移页面；具体页面待确认。

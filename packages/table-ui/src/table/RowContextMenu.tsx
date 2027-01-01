@@ -1,7 +1,7 @@
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { positionContextMenu } from "@table-kit/core";
+import { positionContextMenu } from "table-kit-core";
 import { Icon, type IconName } from "../ui/Icon.js";
 
 export interface RowContextMenuItem {

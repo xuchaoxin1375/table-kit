@@ -1,12 +1,12 @@
 import type { ComponentProps, ReactNode } from "react";
-import { resolveTablePreset } from "@table-kit/presets";
+import { resolveTablePreset } from "table-kit-presets";
 import {
   BulkActionBar,
   BulkActionTrigger,
   SelectionScopeMenu,
   SelectionScopeTrigger,
   ViewModeToggle,
-} from "@table-kit/ui";
+} from "table-kit-ui";
 import { RecipeTableShell, type RecipeTableShellProps } from "../shared/RecipeTableShell.js";
 
 export interface ActionTablePageProps<K extends string> extends RecipeTableShellProps<K> {

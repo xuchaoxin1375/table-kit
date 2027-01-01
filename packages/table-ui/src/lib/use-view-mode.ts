@@ -4,7 +4,7 @@ import {
   readStoredListViewMode,
   resolveListViewMode,
   writeStoredListViewMode,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 function useNarrowViewport(query: string): boolean {
   const [matches, setMatches] = useState(() => {

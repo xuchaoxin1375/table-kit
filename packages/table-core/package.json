@@ -1,5 +1,5 @@
 {
-  "name": "@table-kit/core",
+  "name": "table-kit-core",
   "version": "0.3.0",
   "type": "module",
   "sideEffects": false,
@@ -20,5 +20,27 @@
   "devDependencies": {
     "typescript": "^7.0.0",
     "vitest": "^5.0.0"
+  },
+  "description": "Pure TypeScript logic and types for table-kit: selection, filtering, preferences, pagination and table geometry.",
+  "license": "MIT",
+  "author": "xuchaoxin1375",
+  "keywords": [
+    "table",
+    "typescript",
+    "selection",
+    "filter",
+    "table-kit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xuchaoxin1375/table-kit.git",
+    "directory": "packages/table-core"
+  },
+  "homepage": "https://github.com/xuchaoxin1375/table-kit#readme",
+  "bugs": {
+    "url": "https://github.com/xuchaoxin1375/table-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

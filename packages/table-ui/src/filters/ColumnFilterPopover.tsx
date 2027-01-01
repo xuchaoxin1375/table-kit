@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import {
   type FilterCountsExportPayload,
   filterOptionCountsAvailable,
-} from "@table-kit/core";
+} from "table-kit-core";
 import type { PopoverWidthConfig } from "../lib/popover-width.js";
 import { AnchoredPopover, type PopoverDismissReason } from "../overlays/AnchoredPopover.js";
 import { FilterBottomSheet, type FilterSheetCloseReason } from "../overlays/FilterBottomSheet.js";

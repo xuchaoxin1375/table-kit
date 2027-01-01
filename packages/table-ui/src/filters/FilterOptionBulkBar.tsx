@@ -3,7 +3,7 @@ import {
   type ColumnFilterOption,
   filterOptionIdsByCount,
   selectableFilterOptions,
-} from "@table-kit/core";
+} from "table-kit-core";
 import { Icon } from "../ui/Icon.js";
 
 export function FilterOptionBulkBar({

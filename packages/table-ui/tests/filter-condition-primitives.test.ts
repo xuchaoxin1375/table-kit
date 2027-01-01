@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { FilterConditionSpec } from "@table-kit/core";
+import type { FilterConditionSpec } from "table-kit-core";
 import { FilterConditionChips } from "../src/filters/FilterConditionChips.js";
 
 type NarrowOperator = "contains" | "equals" | "startsWith" | "endsWith";

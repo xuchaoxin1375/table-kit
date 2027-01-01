@@ -168,13 +168,13 @@ importers:
 
   apps/workbench:
     dependencies:
-      '@table-kit/core':
+      'table-kit-core':
         specifier: workspace:*
         version: link:../../packages/table-core
-      '@table-kit/presets':
+      'table-kit-presets':
         specifier: workspace:*
         version: link:../../packages/table-presets
-      '@table-kit/ui':
+      'table-kit-ui':
         specifier: workspace:*
         version: link:../../packages/table-ui
       react:
@@ -217,7 +217,7 @@ importers:
 
   packages/table-presets:
     dependencies:
-      '@table-kit/core':
+      'table-kit-core':
         specifier: workspace:*
         version: link:../table-core
     devDependencies:
@@ -230,7 +230,7 @@ importers:
 
   packages/table-ui:
     dependencies:
-      '@table-kit/core':
+      'table-kit-core':
         specifier: workspace:*
         version: link:../table-core
     devDependencies:
@@ -261,13 +261,13 @@ importers:
 
   recipes:
     dependencies:
-      '@table-kit/core':
+      'table-kit-core':
         specifier: workspace:*
         version: link:../packages/table-core
-      '@table-kit/presets':
+      'table-kit-presets':
         specifier: workspace:*
         version: link:../packages/table-presets
-      '@table-kit/ui':
+      'table-kit-ui':
         specifier: workspace:*
         version: link:../packages/table-ui
       react:

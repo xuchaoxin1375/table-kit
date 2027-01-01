@@ -1,4 +1,4 @@
-import type { FilterConditionMatch } from "@table-kit/core";
+import type { FilterConditionMatch } from "table-kit-core";
 
 export type DemoStatus = "active" | "pending" | "paused" | "error";
 export type DemoFilterKey = "provider" | "status" | "region";

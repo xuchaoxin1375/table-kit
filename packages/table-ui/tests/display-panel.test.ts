@@ -6,7 +6,7 @@ import type {
   BaseColumnConfig,
   TablePrefsController,
   TablePrefsState,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 const columns: readonly BaseColumnConfig<"name" | "status">[] = [
   { key: "name", label: "名称", width: 220, min: 140, max: 520, required: true },

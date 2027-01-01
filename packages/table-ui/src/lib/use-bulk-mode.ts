@@ -3,7 +3,7 @@ import {
   type BulkEntryOrigin,
   resolveBulkEntryFocusTarget,
   resolveBulkModeState,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 /**
  * 主数据表批量模式的瞬态状态：零选中打开引导浮条、收起、清空/成功后回焦入口。

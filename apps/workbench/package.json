@@ -1,5 +1,5 @@
 {
-  "name": "@table-kit/workbench",
+  "name": "table-kit-workbench",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,9 +12,9 @@
     "verify:packages": "node scripts/verify-packages.mjs"
   },
   "dependencies": {
-    "@table-kit/core": "workspace:*",
-    "@table-kit/presets": "workspace:*",
-    "@table-kit/ui": "workspace:*",
+    "table-kit-core": "workspace:*",
+    "table-kit-presets": "workspace:*",
+    "table-kit-ui": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

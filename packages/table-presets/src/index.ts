@@ -4,7 +4,7 @@ import type {
   TableCapability,
   TablePresetDefinition,
   TablePresetId,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 export const TABLE_PRESET_IDS = ["basic", "lookup", "action", "workbench"] as const satisfies readonly TablePresetId[];
 
@@ -129,4 +129,4 @@ export type {
   TableCapability,
   TablePresetDefinition,
   TablePresetId,
-} from "@table-kit/core";
+} from "table-kit-core";

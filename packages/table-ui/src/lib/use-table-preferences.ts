@@ -7,7 +7,7 @@ import {
   type TablePrefsController,
   type TablePrefsOptions,
   type TablePrefsState,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 function clampWidth<C extends BaseColumnConfig<string>, O extends string>(
   options: TablePrefsOptions<C, O>,

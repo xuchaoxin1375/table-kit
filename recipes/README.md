@@ -1,6 +1,6 @@
 ## 四档表格 recipes
 
-本目录记录四档预设的页面级组装方式与宿主接线边界。稳定原语来自 `@table-kit/ui`，能力清单来自 `@table-kit/presets`；业务数据、URL 状态、权限、导出与字段配置由宿主提供。
+本目录记录四档预设的页面级组装方式与宿主接线边界。稳定原语来自 `table-kit-ui`，能力清单来自 `table-kit-presets`；业务数据、URL 状态、权限、导出与字段配置由宿主提供。
 
 可复制模板文件：
 
@@ -15,7 +15,7 @@
 使用方式：
 
 - 新建项目或页面时先按任务选档，复制 `recipes/shared/` 与对应档位目录，再替换业务列、字段、查询、动作与样式令牌。
-- 模板包通过 `pnpm --filter @table-kit/recipes typecheck` 验证类型；完整可运行参考查看 `apps/workbench/src/demo/App.tsx`，只参考接线方式，不复制演示数据与档位切换壳。
+- 模板包通过 `pnpm --filter table-kit-recipes typecheck` 验证类型；完整可运行参考查看 `apps/workbench/src/demo/App.tsx`，只参考接线方式，不复制演示数据与档位切换壳。
 - 复制后由项目维护；包升级时按变更记录与版本标记对照替换点，不自动覆盖项目文件。
 
 ### 公共宿主契约
@@ -38,9 +38,9 @@
 - 宿主接线：行数据与稳定 ID、排序列配置与 `aria-sort`、列宽偏好存储键、分页状态与回调。
 
 ```tsx
-import { resolveTablePreset } from "@table-kit/presets";
-import { tableMinWidth } from "@table-kit/core";
-import { ColumnResizer, FillerBodyCell, FillerHeaderCell, ResizableColgroup } from "@table-kit/ui";
+import { resolveTablePreset } from "table-kit-presets";
+import { tableMinWidth } from "table-kit-core";
+import { ColumnResizer, FillerBodyCell, FillerHeaderCell, ResizableColgroup } from "table-kit-ui";
 
 const { capabilities } = resolveTablePreset("basic");
 
@@ -73,8 +73,8 @@ const { capabilities } = resolveTablePreset("basic");
 - 约束：不把筛选字段摊成工具栏或表头常驻下拉；同一筛选维度只保留一个状态源。
 
 ```tsx
-import { resolveTablePreset } from "@table-kit/presets";
-import { ColumnFilterPopover, FilterConditionChips } from "@table-kit/ui";
+import { resolveTablePreset } from "table-kit-presets";
+import { ColumnFilterPopover, FilterConditionChips } from "table-kit-ui";
 
 const { capabilities } = resolveTablePreset("lookup");
 
@@ -102,9 +102,9 @@ const { capabilities } = resolveTablePreset("lookup");
 - 约束：桌面批量条优先单行展示全部动作，放不下时收进浮条内“更多”菜单；窄屏保持紧凑摘要与 44px“操作”按钮；选择范围与收起保持可见。
 
 ```tsx
-import { resolveTablePreset } from "@table-kit/presets";
-import { summarizeSelection } from "@table-kit/core";
-import { BulkActionBar, BulkActionTrigger, SelectionScopeMenu, SelectionScopeTrigger } from "@table-kit/ui";
+import { resolveTablePreset } from "table-kit-presets";
+import { summarizeSelection } from "table-kit-core";
+import { BulkActionBar, BulkActionTrigger, SelectionScopeMenu, SelectionScopeTrigger } from "table-kit-ui";
 
 const { capabilities } = resolveTablePreset("action");
 const summary = summarizeSelection(selectedIds, filteredIds);
@@ -143,8 +143,8 @@ const summary = summarizeSelection(selectedIds, filteredIds);
 - 约束：条件层与列头值筛共用 URL/查询状态；筛选导出与动作作用域一致；列宽自适应禁用原因由宿主传入。
 
 ```tsx
-import { resolveTablePreset } from "@table-kit/presets";
-import { DisplayPanel, FilterConditionsPanel, FilterConditionChips, TableFooter } from "@table-kit/ui";
+import { resolveTablePreset } from "table-kit-presets";
+import { DisplayPanel, FilterConditionsPanel, FilterConditionChips, TableFooter } from "table-kit-ui";
 
 const { capabilities } = resolveTablePreset("workbench");
 
@@ -175,4 +175,4 @@ const { capabilities } = resolveTablePreset("workbench");
 
 - 每档只验收已启用能力；基础表启用分页时同样验收吸底表尾，操作表与工作台表验收作用域、批量与筛选一致性。
 - 完整验收矩阵见 `skills-for-developer` 的 `admin-console-design` 表格参考与 `table-design` 精简规则。
-- recipe 顶部建议记录生成时的 `@table-kit/*` 版本与来源提交；升级前阅读变更记录并对照替换点，避免直接覆盖项目业务代码。
+- recipe 顶部建议记录生成时的 `table-kit-*` 版本与来源提交；升级前阅读变更记录并对照替换点，避免直接覆盖项目业务代码。

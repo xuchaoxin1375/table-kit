@@ -1,5 +1,5 @@
 {
-  "name": "@table-kit/recipes",
+  "name": "table-kit-recipes",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,9 +7,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@table-kit/core": "workspace:*",
-    "@table-kit/presets": "workspace:*",
-    "@table-kit/ui": "workspace:*",
+    "table-kit-core": "workspace:*",
+    "table-kit-presets": "workspace:*",
+    "table-kit-ui": "workspace:*",
     "react": "^19.0.0"
   },
   "devDependencies": {

@@ -2,7 +2,7 @@ import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 import {
   type FilterCountsExportPayload,
   filterOptionCountsAvailable,
-} from "@table-kit/core";
+} from "table-kit-core";
 import type { PopoverDismissReason } from "../overlays/AnchoredPopover.js";
 import { FilterBottomSheet, type FilterSheetCloseReason } from "../overlays/FilterBottomSheet.js";
 import { FilterExportMenu } from "./FilterExportMenu.js";

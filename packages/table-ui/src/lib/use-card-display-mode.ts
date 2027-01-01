@@ -3,7 +3,7 @@ import {
   type CardDisplayMode,
   readStoredCardDisplayMode,
   writeStoredCardDisplayMode,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 export interface UseCardDisplayModeResult {
   cardDisplayMode: CardDisplayMode;

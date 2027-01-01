@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type RefObject, useEffect, useId, useRef, useState } from "react";
 import { Icon, type IconName } from "../ui/Icon.js";
-import type { BaseColumnConfig, TablePrefsController } from "@table-kit/core";
+import type { BaseColumnConfig, TablePrefsController } from "table-kit-core";
 import type { ColumnAutoFitController } from "./use-column-auto-fit.js";
 import { AnchoredPopover, type PopoverDismissReason } from "../overlays/AnchoredPopover.js";
 

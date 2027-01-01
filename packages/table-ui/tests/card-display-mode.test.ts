@@ -6,7 +6,7 @@ import {
   readStoredCardDisplayMode,
   resolveCardDisplayMode,
   writeStoredCardDisplayMode,
-} from "@table-kit/core";
+} from "table-kit-core";
 import { CardDisplayModeToggle } from "../src/table/CardDisplayModeToggle.js";
 
 function memoryStorage(initial: Record<string, string> = {}): CardDisplayModeStorage & {

@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@table-kit/core": ["../table-core/src/index.ts"]
+      "table-kit-core": ["../table-core/src/index.ts"]
     }
   },
   "include": ["src", "tests"]

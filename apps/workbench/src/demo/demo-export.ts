@@ -1,4 +1,4 @@
-import { escapeCsvCell, formatFilterExportStamp } from "@table-kit/core";
+import { escapeCsvCell, formatFilterExportStamp } from "table-kit-core";
 import type { DemoItem } from "./demo-data.js";
 
 function downloadText(filename: string, content: string, mime: string): void {

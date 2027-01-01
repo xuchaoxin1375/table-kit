@@ -15,15 +15,15 @@ import {
   type OptionSortState,
   selectableFilterOptions,
   sortFilterOptions,
-} from "@table-kit/core";
-import { applyFilterSelection } from "@table-kit/core";
+} from "table-kit-core";
+import { applyFilterSelection } from "table-kit-core";
 import { Icon } from "../ui/Icon.js";
 import { FilterHelpPopover } from "./FilterHelpPopover.js";
 import { FilterOptionBulkBar } from "./FilterOptionBulkBar.js";
 import { FilterOptionRow } from "./FilterOptionRow.js";
 import { FilterSortBar } from "./FilterSortBar.js";
 
-export type { ColumnFilterOption } from "@table-kit/core";
+export type { ColumnFilterOption } from "table-kit-core";
 
 export interface FilterOptionListProps {
   label: string;

@@ -1,0 +1,26 @@
+## table-kit-presets
+
+`table-kit` 的四档能力清单与继承解析：`basic`、`lookup`、`action`、`workbench` 共享同一套实现，只通过能力开关组合。
+
+### 安装
+
+```bash
+pnpm add table-kit-presets
+```
+
+### 使用
+
+```ts
+import { resolveTablePreset, hasTableCapability } from "table-kit-presets";
+
+const preset = resolveTablePreset("action");
+if (hasTableCapability("action", "bulkMode")) {
+  // 启用批量模式
+}
+```
+
+四档只描述默认能力，不提供大而全的总控组件；页面仍按需组合 `table-kit-ui` 原语或复制 `recipes/` 模板。能力清单、验收项与模板说明见 [table-kit 仓库](https://github.com/xuchaoxin1375/table-kit)。
+
+### 许可
+
+[MIT](./LICENSE)

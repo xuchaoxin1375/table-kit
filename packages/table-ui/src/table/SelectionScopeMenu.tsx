@@ -2,7 +2,7 @@ import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useId, useRef } fr
 import {
   describeSelectionScopeEffects,
   remainingSelectionCount,
-} from "@table-kit/core";
+} from "table-kit-core";
 import { AnchoredPopover, type PopoverDismissReason } from "../overlays/AnchoredPopover.js";
 import { Icon, type IconName } from "../ui/Icon.js";
 

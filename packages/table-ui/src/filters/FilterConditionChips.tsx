@@ -6,7 +6,7 @@ import {
   filterConditionKey,
   filterConditionSummary,
   normalizeFilterConditionState,
-} from "@table-kit/core";
+} from "table-kit-core";
 import { Icon } from "../ui/Icon.js";
 
 /**

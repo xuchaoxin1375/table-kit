@@ -3,11 +3,11 @@ import type {
   MouseEvent as ReactMouseEvent,
   RefObject,
 } from "react";
-import { tableMinWidth } from "@table-kit/core";
-import { ColumnResizer } from "@table-kit/ui";
-import { FillerBodyCell, FillerHeaderCell, ResizableColgroup } from "@table-kit/ui";
-import type { ColumnHeaderDragProps } from "@table-kit/ui";
-import { Icon } from "@table-kit/ui";
+import { tableMinWidth } from "table-kit-core";
+import { ColumnResizer } from "table-kit-ui";
+import { FillerBodyCell, FillerHeaderCell, ResizableColgroup } from "table-kit-ui";
+import type { ColumnHeaderDragProps } from "table-kit-ui";
+import { Icon } from "table-kit-ui";
 import {
   DEMO_STATUS_LABELS,
   type DemoColumnConfig,

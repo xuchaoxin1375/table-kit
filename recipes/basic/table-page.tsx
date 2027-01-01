@@ -1,4 +1,4 @@
-import { resolveTablePreset } from "@table-kit/presets";
+import { resolveTablePreset } from "table-kit-presets";
 import { RecipeTableShell, type RecipeTableShellProps } from "../shared/RecipeTableShell.js";
 
 /**

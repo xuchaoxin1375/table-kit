@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { resolveTablePreset } from "@table-kit/presets";
+import { resolveTablePreset } from "table-kit-presets";
 import { ActionTablePage, type ActionTablePageProps } from "../action/table-page.js";
 
 export interface WorkbenchTablePageProps<K extends string> extends ActionTablePageProps<K> {

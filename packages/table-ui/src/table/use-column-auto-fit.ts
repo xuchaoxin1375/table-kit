@@ -1,5 +1,5 @@
 import { type RefObject, useRef } from "react";
-import { type ColumnWidthSpec, clampColumnWidth } from "@table-kit/core";
+import { type ColumnWidthSpec, clampColumnWidth } from "table-kit-core";
 import { measureTableColumnWidths } from "./column-fit.js";
 
 export interface ColumnAutoFitController<K extends string> {

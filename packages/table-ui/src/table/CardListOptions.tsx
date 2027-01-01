@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CardDisplayMode } from "@table-kit/core";
+import type { CardDisplayMode } from "table-kit-core";
 import { CardDisplayModeToggle } from "./CardDisplayModeToggle.js";
 
 export interface CardSortOption {

@@ -11,7 +11,7 @@ import {
   computePageScrollbarThumb,
   scrollTopForThumbCenter,
   scrollTopFromThumbDrag,
-} from "@table-kit/core";
+} from "table-kit-core";
 import {
   computeTableScrollbarThumb,
   scrollByArrowStep,
@@ -19,12 +19,12 @@ import {
   scrollLeftFromThumbDrag,
   TABLE_SCROLLBAR_ARROW_STEP_X,
   TABLE_SCROLLBAR_ARROW_STEP_Y,
-} from "@table-kit/core";
+} from "table-kit-core";
 import {
   computeTableScrollMaxHeight,
   resolveBelowCardHeight,
   TABLE_SCROLL_LANE,
-} from "@table-kit/core";
+} from "table-kit-core";
 
 export interface TableOverlayScrollbarsProps {
   /** 表格独立滚动区（`.table-scroll`）的 ref。 */

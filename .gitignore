@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.tsbuildinfo
 .DS_Store
+!packages/table-ui/src/lib/
+!packages/table-ui/src/lib/**

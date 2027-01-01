@@ -2,10 +2,20 @@
 
 本目录记录四档预设的页面级组装方式与宿主接线边界。稳定原语来自 `@table-kit/ui`，能力清单来自 `@table-kit/presets`；业务数据、URL 状态、权限、导出与字段配置由宿主提供。
 
+可复制模板文件：
+
+| 模板 | 文件 | 说明 |
+| --- | --- | --- |
+| 共用外壳 | `recipes/shared/RecipeTableShell.tsx` | 表格语义、精确列宽、排序表头、填充列、吸底表尾与分页 |
+| 基础表 | `recipes/basic/table-page.tsx` | 只读预览与摘要列表，按 `basic` 能力清单启用排序与列宽 |
+| 查找表 | `recipes/lookup/table-page.tsx` | 基础表 + 搜索与单一筛选入口 |
+| 操作表 | `recipes/action/table-page.tsx` | 查找表 + 批量模式、选择范围、工具栏分档与视图切换 |
+| 工作台表 | `recipes/workbench/table-page.tsx` | 操作表 + 显示选项、条件层、双筛选与卡片详情面板 |
+
 使用方式：
 
-- 新建项目或页面时先按任务选档，从对应小节复制组件组合与状态接线，再替换业务列、字段、查询与动作。
-- 需要完整可运行参考时查看 `apps/workbench/src/demo/App.tsx`，只参考接线方式，不复制演示数据与档位切换壳。
+- 新建项目或页面时先按任务选档，复制 `recipes/shared/` 与对应档位目录，再替换业务列、字段、查询、动作与样式令牌。
+- 模板包通过 `pnpm --filter @table-kit/recipes typecheck` 验证类型；完整可运行参考查看 `apps/workbench/src/demo/App.tsx`，只参考接线方式，不复制演示数据与档位切换壳。
 - 复制后由项目维护；包升级时按变更记录与版本标记对照替换点，不自动覆盖项目文件。
 
 ### 公共宿主契约

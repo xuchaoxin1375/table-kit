@@ -10,7 +10,7 @@ export type FilterSheetCloseReason = "close" | "escape" | "outside";
 export function FilterBottomSheet({
   id,
   title,
-  closeLabel = "关闭",
+  closeLabel = "关闭筛选",
   className,
   initialFocusRef,
   footer,

@@ -12,6 +12,7 @@
     "build": "pnpm -r build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm --filter @table-kit/workbench verify:packages"
+    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm --filter @table-kit/workbench verify:packages",
+    "pack:packages": "pnpm build && node scripts/pack-packages.mjs"
   }
 }

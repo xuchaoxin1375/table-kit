@@ -1,0 +1,19 @@
+{
+  "name": "@table-kit/recipes",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@table-kit/core": "workspace:*",
+    "@table-kit/presets": "workspace:*",
+    "@table-kit/ui": "workspace:*",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^7.0.0"
+  }
+}

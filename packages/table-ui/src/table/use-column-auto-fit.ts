@@ -1,8 +1,6 @@
-import { useRef, type RefObject } from "react";
+import { type RefObject, useRef } from "react";
+import { type ColumnWidthSpec, clampColumnWidth } from "@table-kit/core";
 import { measureTableColumnWidths } from "./column-fit.js";
-import { clampColumnWidth, type ColumnWidthSpec } from "@table-kit/core";
-
-type ColumnSpec<K extends string> = ColumnWidthSpec & { key: K };
 
 export interface ColumnAutoFitController<K extends string> {
   /** 按当前页内容自适应单列并写入偏好；列未渲染或表格不可见时返回 null。 */
@@ -12,8 +10,8 @@ export interface ColumnAutoFitController<K extends string> {
 }
 
 /**
- * 主数据表共享列宽自适应控制器：基于当前表格 DOM 的自然宽度，
- * 夹取到列配置 min/max 后调用偏好 setWidth 即时提交。
+ * 共享列宽自适应控制器：基于当前表格 DOM 的自然宽度，
+ * 夹取到列配置 min/max 后调用列宽 setWidth 即时提交。
  */
 export function useColumnAutoFit<K extends string>({
   tableRef,
@@ -21,7 +19,7 @@ export function useColumnAutoFit<K extends string>({
   setWidth,
 }: {
   tableRef: RefObject<HTMLTableElement | null>;
-  columns: readonly ColumnSpec<K>[];
+  columns: readonly (ColumnWidthSpec & { key: K })[];
   setWidth: (key: K, width: number) => void;
 }): ColumnAutoFitController<K> {
   const columnsRef = useRef(columns);
@@ -31,7 +29,7 @@ export function useColumnAutoFit<K extends string>({
 
   function visibleTable(): HTMLTableElement | null {
     const table = tableRef.current;
-    if (!table || !table.isConnected || table.getClientRects().length === 0) {
+    if (!table?.isConnected || table.getClientRects().length === 0) {
       return null;
     }
     return table;
@@ -54,9 +52,7 @@ export function useColumnAutoFit<K extends string>({
     const table = visibleTable();
     if (!table) return 0;
     const naturalWidths = measureTableColumnWidths(table);
-    const byKey = new Map(
-      columnsRef.current.map((column) => [column.key, column] as const),
-    );
+    const byKey = new Map(columnsRef.current.map((column) => [column.key, column] as const));
     let count = 0;
     for (const [key, natural] of Object.entries(naturalWidths)) {
       const column = byKey.get(key as K);

@@ -8,12 +8,12 @@ const OPTIONS: ReadonlyArray<{
   {
     value: "compact",
     label: "简洁",
-    title: "仅显示摘要字段，其余字段在“更多字段与操作”面板查看",
+    title: "仅显示摘要字段，其余字段可在“更多字段与操作”查看",
   },
   {
     value: "detailed",
     label: "详细",
-    title: "直接在卡片上显示全部业务字段，不受显示选项的列显隐与列顺序影响",
+    title: "直接在卡片上显示全部业务字段与原始状态（不受显示选项列显隐影响）",
   },
 ];
 

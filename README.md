@@ -45,14 +45,15 @@ const preset = resolveTablePreset("action");
 
 - `@table-kit/ui` 提供根入口以及 `table`、`overlays`、`filters`、`ui`、`hooks` 子路径导出，样式入口为 `@table-kit/ui/styles.css`。
 - `react` 与 `react-dom` 作为 peerDependencies，由宿主提供；跨仓库本地 link 消费时在构建工具中配置 React dedupe，避免加载两份 React。
-- 图标默认使用包内静态图标；宿主可通过 `IconProvider` 注入自身图标系统，使所有套件组件改用宿主图标渲染。`domain-dashboard` 通过 `lib/icons.tsx` 重导出包内 `Icon`，与套件组件共享同一份图标定义，不重复打包图标集。
+- 图标默认使用包内静态图标；宿主可通过 `IconProvider` 注入自身图标系统，使所有套件组件改用宿主图标渲染。默认图标集集中在单个 `Icon` 模块以兼容按名称取图标的组件用法，宿主若需严格按图标裁剪可注入自己的 `Icon` 渲染器。`domain-dashboard` 通过 `lib/icons.tsx` 重导出包内 `Icon`，与套件组件共享同一份图标定义，不重复打包图标集。
 - 组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。
 - 样式使用语义 CSS 自定义属性与共享玻璃预设；宿主通过覆盖令牌映射到自身设计系统。
+- 条件筛选原语 `FilterConditionsPanel`、`FilterConditionChips` 及其核心模型支持自定义操作符联合类型（默认 10 种操作符，宿主可仅使用 `contains`/`equals`/`startsWith`/`endsWith` 等子集），并提供 `describeValueHint` 与 `summarizeCondition` 回调承载宿主字段语义。
 
 ### 当前范围与边界
 
 - 已包含从 `skills-for-developer` 的 `table-workbench` 迁移的核心逻辑、UI 组件、样式、四档能力清单与示例宿主。
-- `domain-dashboard` 通过提交到仓库的 `vendor/table-kit/*.tgz` 消费 `@table-kit/core` 与 `@table-kit/ui`，单独克隆无需同级源码目录；纯逻辑模块、交互 hooks、`TableParts`、`ColumnResizer`、`TableFooter`、`TablePagination`、`ViewModeToggle`、`BulkActionBar`、`SelectionScopeMenu`、`AnchoredPopover`/`useAnchoredPopover`/`PopoverResizeHandle`、`ToolbarMoreSheet`、`RowContextMenu`、`DisplayPanel`、`Dialog`、筛选基础/浮层原语与 `TableOverlayScrollbars` 已改为从包重导出，图标统一复用包内 `Icon`。
+- `domain-dashboard` 通过提交到仓库的 `vendor/table-kit/*.tgz` 消费 `@table-kit/core` 与 `@table-kit/ui`，单独克隆无需同级源码目录；纯逻辑模块、交互 hooks、`TableParts`、`ColumnResizer`、`TableFooter`、`TablePagination`、`ViewModeToggle`、`BulkActionBar`、`SelectionScopeMenu`、`ActionLimitButton`、`RowActionBubble`、`CardDisplayModeToggle`、`CardListOptions`、`CardDetailPanel`、`AnchoredPopover`/`useAnchoredPopover`/`PopoverResizeHandle`、`ToolbarMoreSheet`、`RowContextMenu`、`DisplayPanel`、`Dialog`、筛选基础/浮层/条件原语、`useColumnAutoFit`/`column-fit`、`useColumnOrderDrag` 与 `TableOverlayScrollbars` 已改为从包重导出，图标统一复用包内 `Icon`；仅域名专属的 `DomainCardListOptions` 与文档保留在宿主。
 - 跨仓库打包产物：`pnpm pack:packages` 生成 `dist-packages/*.tgz`；消费方把 tarball 放入仓库内 vendor 目录并通过 `pnpm-workspace.yaml` 的 `overrides` 解析包间依赖，即可在没有 registry 的情况下保持可移植构建。
 - 示例宿主保留中性演示数据与档位切换，业务项目应只复用包原语或对应 recipe，不复制演示数据与页面外壳。
-- 四档可复制模板位于 `recipes/shared/` 与 `recipes/{basic,lookup,action,workbench}/`，说明见 [四档表格 recipes](recipes/README.md)；尚未迁移的复杂浮层/筛选面板按设计文档继续分批推进。
+- 四档可复制模板位于 `recipes/shared/` 与 `recipes/{basic,lookup,action,workbench}/`，说明见 [四档表格 recipes](recipes/README.md)；版本变化见 [CHANGELOG](CHANGELOG.md)。

@@ -1,4 +1,6 @@
 import {
+  type FilterCondition,
+  type FilterConditionOperator,
   type FilterConditionSpec,
   type FilterConditionState,
   filterConditionKey,
@@ -11,20 +13,25 @@ import { Icon } from "../ui/Icon.js";
  * 生效条件 chips：两条及以上先显示匹配方式，每个 chip 文本与移除按钮是两个
  * 独立可聚焦控件；可选末尾“清除全部”（只清条件、不清搜索）。
  */
-export function FilterConditionChips<Field extends string>({
+export function FilterConditionChips<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>({
   state,
   spec,
   onEdit,
   onRemove,
   onClearAll,
   showClearAll = true,
+  summarizeCondition,
 }: {
-  state: FilterConditionState<Field>;
-  spec: FilterConditionSpec<Field>;
+  state: FilterConditionState<Field, Operator>;
+  spec: FilterConditionSpec<Field, Operator>;
   onEdit: (index: number) => void;
   onRemove: (index: number) => void;
   onClearAll: () => void;
   showClearAll?: boolean;
+  summarizeCondition?: (condition: FilterCondition<Field, Operator>) => string;
 }) {
   const conditions = normalizeFilterConditionState(state, spec).conditions;
   const hasConditions = conditions.length > 0;
@@ -36,7 +43,9 @@ export function FilterConditionChips<Field extends string>({
         </span>
       ) : null}
       {conditions.map((condition, index) => {
-        const summary = filterConditionSummary(condition, spec);
+        const summary = summarizeCondition
+          ? summarizeCondition(condition)
+          : filterConditionSummary(condition, spec);
         const conditionKey = filterConditionKey(condition);
         const occurrence = conditions
           .slice(0, index)

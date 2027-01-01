@@ -3801,6 +3801,105 @@ body.sidebar-collapsed .table-card .bulk-bar {
   line-height: 1.45;
 }
 
+/* action limit tooltip and right-side action bubble */
+.popover-panel.action-limit-popover {
+  z-index: 65;
+  padding: 8px 10px;
+  max-width: calc(100vw - 24px);
+  color: var(--c-text);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.popover-panel.action-limit-popover .popover-arrow {
+  display: none;
+}
+
+.action-limit-popover-text {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.popover-panel.row-action-bubble {
+  padding: 6px;
+  min-width: 0;
+}
+
+.row-action-bubble-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.row-action-bubble-hint {
+  padding: 5px 9px 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.row-action-bubble-actions {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-condition-value-hint {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--c-text-3);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.card-detail-panel .filter-sheet-header h2 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.card-detail-panel-badges {
+  margin-top: 0;
+}
+
+.card-detail-panel-fields {
+  margin-top: 12px;
+}
+
+.data-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.detail-pairs {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 7px 10px;
+  font-size: var(--text-xs);
+}
+
+.detail-pairs dt {
+  color: var(--c-text-3);
+}
+
+.detail-pairs dd {
+  margin: 0;
+  color: var(--c-text-2);
+  overflow-wrap: anywhere;
+}
+
+.data-card-detail-pairs {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

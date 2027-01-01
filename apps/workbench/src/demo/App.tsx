@@ -1522,15 +1522,28 @@ export function App() {
         <CardDetailPanel
           title={`${moreItem.name} · 更多字段`}
           onClose={() => setMoreItemId(null)}
-          onOpenDetail={() => {
-            setMoreItemId(null);
-            setDetailItem(moreItem);
-          }}
-          onCopy={() => {
-            void copyItemName(moreItem.name);
-          }}
-          copyLabel="复制名称"
           closeLabel="关闭更多字段"
+          actions={[
+            {
+              id: "copy",
+              label: "复制名称",
+              icon: "copy",
+              variant: "secondary",
+              closeOnSelect: false,
+              onSelect: () => {
+                void copyItemName(moreItem.name);
+              },
+            },
+            {
+              id: "open-detail",
+              label: "查看详情",
+              variant: "primary",
+              onSelect: () => {
+                setMoreItemId(null);
+                setDetailItem(moreItem);
+              },
+            },
+          ]}
         >
           <p className="demo-card-more-id">
             ID：{moreItem.id} · 状态：{DEMO_STATUS_LABELS[moreItem.status]}

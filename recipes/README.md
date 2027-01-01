@@ -97,7 +97,7 @@ const { capabilities } = resolveTablePreset("lookup");
 适用任务：需要批量变更、导出或审核的列表。
 
 - 在查找表上增加 `selection`、`bulkMode`、`bulkSelectionScope`、`rowActions`、`export`、`toolbarTiers`、`viewMode`、`cardDisplayMode`、`cardDetailPanel`、`rowContextMenu`、`proxyScrollbar`。
-- 组合原语：查找表原语 + `BulkActionTrigger`、`BulkActionBar`、`SelectionScopeTrigger`、`SelectionScopeMenu`、`ViewModeToggle`、`ToolbarMoreSheet`、`RowContextMenu`、`CardDetailPanel`，以及 `useBulkMode`、`useTablePreferences`、`useStickyFooterHeight`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`。
+- 组合原语：查找表原语 + `BulkActionTrigger`、`BulkActionBar`、`ActionLimitButton`、`SelectionScopeTrigger`、`SelectionScopeMenu`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`CardDetailPanel`，以及 `useBulkMode`、`useTablePreferences`、`useStickyFooterHeight`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`。
 - 宿主接线：选择集合与筛选内/外汇总、作用域动作、批量动作与确认、部分失败重试、卡片视图等价入口、表格卡片 `data-bulk-mode` 与 `--sticky-footer-height`。
 - 约束：桌面批量条优先单行展示全部动作，放不下时收进浮条内“更多”菜单；窄屏保持紧凑摘要与 44px“操作”按钮；选择范围与收起保持可见。
 

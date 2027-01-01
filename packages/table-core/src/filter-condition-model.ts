@@ -12,15 +12,21 @@ export type FilterConditionOperator =
 
 export type FilterConditionMatch = "all" | "any";
 
-export interface FilterCondition<Field extends string = string> {
+export interface FilterCondition<
+  Field extends string = string,
+  Operator extends string = FilterConditionOperator,
+> {
   field: Field;
-  operator: FilterConditionOperator;
+  operator: Operator;
   value: string;
 }
 
-export interface FilterConditionState<Field extends string = string> {
+export interface FilterConditionState<
+  Field extends string = string,
+  Operator extends string = FilterConditionOperator,
+> {
   match: FilterConditionMatch;
-  conditions: FilterCondition<Field>[];
+  conditions: FilterCondition<Field, Operator>[];
 }
 
 export interface FilterConditionEnumOption {
@@ -28,30 +34,39 @@ export interface FilterConditionEnumOption {
   label: string;
 }
 
-export interface FilterConditionFieldConfig<Field extends string = string> {
+export interface FilterConditionFieldConfig<
+  Field extends string = string,
+  Operator extends string = FilterConditionOperator,
+> {
   field: Field;
   label: string;
   kind: "text" | "enum";
-  operators: readonly FilterConditionOperator[];
-  defaultOperator: FilterConditionOperator;
+  operators: readonly Operator[];
+  defaultOperator: Operator;
   placeholder: string;
   maxLength?: number;
   options: readonly FilterConditionEnumOption[];
 }
 
-export interface FilterConditionSpec<Field extends string = string> {
-  fields: readonly FilterConditionFieldConfig<Field>[];
-  fieldMap: Readonly<Record<Field, FilterConditionFieldConfig<Field>>>;
+export interface FilterConditionSpec<
+  Field extends string = string,
+  Operator extends string = FilterConditionOperator,
+> {
+  fields: readonly FilterConditionFieldConfig<Field, Operator>[];
+  fieldMap: Readonly<Record<Field, FilterConditionFieldConfig<Field, Operator>>>;
   maxConditions: number;
-  operatorLabels: Readonly<Record<FilterConditionOperator, string>>;
+  operatorLabels: Readonly<Record<Operator, string>>;
 }
 
-export function normalizeFilterConditionState<Field extends string>(
-  state: FilterConditionState<Field>,
-  spec: FilterConditionSpec<Field>,
-): FilterConditionState<Field> {
+export function normalizeFilterConditionState<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  state: FilterConditionState<Field, Operator>,
+  spec: FilterConditionSpec<Field, Operator>,
+): FilterConditionState<Field, Operator> {
   const seen = new Set<string>();
-  const conditions: FilterCondition<Field>[] = [];
+  const conditions: FilterCondition<Field, Operator>[] = [];
   for (const row of state.conditions) {
     const config = spec.fieldMap[row.field];
     if (!config) continue;
@@ -76,13 +91,18 @@ export function normalizeFilterConditionState<Field extends string>(
   };
 }
 
-export function filterConditionKey(condition: FilterCondition): string {
+export function filterConditionKey<Operator extends string = FilterConditionOperator>(
+  condition: FilterCondition<string, Operator>,
+): string {
   return `${condition.field}:${condition.operator}:${condition.value}`;
 }
 
-export function filterConditionSummary<Field extends string>(
-  condition: FilterCondition<Field>,
-  spec: FilterConditionSpec<Field>,
+export function filterConditionSummary<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  condition: FilterCondition<Field, Operator>,
+  spec: FilterConditionSpec<Field, Operator>,
 ): string {
   const config = spec.fieldMap[condition.field];
   const fieldLabel = config?.label ?? condition.field;
@@ -95,10 +115,10 @@ export function filterConditionSummary<Field extends string>(
   return `${fieldLabel} ${operatorLabel} ${valueLabel}`;
 }
 
-export function matchesFilterCondition<Field extends string>(
-  rawValue: string,
-  condition: FilterCondition<Field>,
-): boolean {
+export function matchesFilterCondition<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(rawValue: string, condition: FilterCondition<Field, Operator>): boolean {
   const value = rawValue.trim().toLowerCase();
   const target = condition.value.trim().toLowerCase();
   switch (condition.operator) {
@@ -126,10 +146,13 @@ export function matchesFilterCondition<Field extends string>(
   }
 }
 
-export function matchesFilterConditions<Field extends string>(
+export function matchesFilterConditions<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
   values: Record<Field, string>,
-  state: FilterConditionState<Field>,
-  spec: FilterConditionSpec<Field>,
+  state: FilterConditionState<Field, Operator>,
+  spec: FilterConditionSpec<Field, Operator>,
 ): boolean {
   const normalized = normalizeFilterConditionState(state, spec);
   if (normalized.conditions.length === 0) return true;

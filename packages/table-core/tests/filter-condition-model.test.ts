@@ -83,6 +83,53 @@ describe("filter condition model", () => {
     expect(normalized.match).toBe("all");
   });
 
+  it("supports specs typed with a narrower operator union", () => {
+    type NarrowOperator = "contains" | "equals" | "startsWith" | "endsWith";
+    const narrowSpec: FilterConditionSpec<"name", NarrowOperator> = {
+      fields: [
+        {
+          field: "name",
+          label: "名称",
+          kind: "text",
+          operators: ["contains", "equals", "startsWith", "endsWith"],
+          defaultOperator: "contains",
+          placeholder: "输入名称",
+          options: [],
+        },
+      ],
+      fieldMap: {
+        name: {
+          field: "name",
+          label: "名称",
+          kind: "text",
+          operators: ["contains", "equals", "startsWith", "endsWith"],
+          defaultOperator: "contains",
+          placeholder: "输入名称",
+          options: [],
+        },
+      },
+      maxConditions: 5,
+      operatorLabels: {
+        contains: "包含",
+        equals: "等于",
+        startsWith: "开头是",
+        endsWith: "结尾是",
+      },
+    };
+    expect(
+      normalizeFilterConditionState(
+        {
+          match: "all",
+          conditions: [{ field: "name", operator: "equals", value: " edge " }],
+        },
+        narrowSpec,
+      ),
+    ).toEqual({
+      match: "all",
+      conditions: [{ field: "name", operator: "equals", value: "edge" }],
+    });
+  });
+
   it("summarizes labels and matches AND/OR states", () => {
     const condition = { field: "status", operator: "is", value: "active" } as const;
     expect(filterConditionSummary(condition, spec)).toBe("状态 是 运行中");

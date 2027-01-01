@@ -2,20 +2,26 @@ import {
   type FilterCondition,
   type FilterConditionFieldConfig,
   type FilterConditionMatch,
+  type FilterConditionOperator,
   type FilterConditionSpec,
   type FilterConditionState,
   normalizeFilterConditionState,
 } from "./filter-condition-model.js";
 
-export interface FilterConditionDraftRow<Field extends string = string>
-  extends FilterCondition<Field> {
+export interface FilterConditionDraftRow<
+  Field extends string = string,
+  Operator extends string = FilterConditionOperator,
+> extends FilterCondition<Field, Operator> {
   /** 仅用于草稿行 key 与焦点定位，不进入 URL/API。 */
   id: number;
 }
 
-export interface FilterConditionDraft<Field extends string = string> {
+export interface FilterConditionDraft<
+  Field extends string = string,
+  Operator extends string = FilterConditionOperator,
+> {
   match: FilterConditionMatch;
-  conditions: FilterConditionDraftRow<Field>[];
+  conditions: FilterConditionDraftRow<Field, Operator>[];
 }
 
 let nextDraftRowId = 0;
@@ -25,11 +31,14 @@ function newDraftRowId(): number {
   return nextDraftRowId;
 }
 
-export function blankFilterConditionRow<Field extends string>(
+export function blankFilterConditionRow<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
   field: Field,
-  fieldMap: Readonly<Record<Field, FilterConditionFieldConfig<Field>>>,
+  fieldMap: Readonly<Record<Field, FilterConditionFieldConfig<Field, Operator>>>,
   fallbackField: Field,
-): FilterConditionDraftRow<Field> {
+): FilterConditionDraftRow<Field, Operator> {
   const safeField = fieldMap[field] ? field : fallbackField;
   const config = fieldMap[safeField];
   return {
@@ -41,10 +50,13 @@ export function blankFilterConditionRow<Field extends string>(
 }
 
 /** 打开面板时从生效条件深拷贝草稿；无生效条件时保留一行默认空白行。 */
-export function createFilterConditionDraft<Field extends string>(
-  applied: FilterConditionState<Field>,
-  spec: FilterConditionSpec<Field>,
-): FilterConditionDraft<Field> {
+export function createFilterConditionDraft<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  applied: FilterConditionState<Field, Operator>,
+  spec: FilterConditionSpec<Field, Operator>,
+): FilterConditionDraft<Field, Operator> {
   const normalized = normalizeFilterConditionState(applied, spec);
   const fallbackField = spec.fields[0]?.field;
   if (!fallbackField) throw new Error("Filter condition spec requires at least one field.");
@@ -63,12 +75,15 @@ export function createFilterConditionDraft<Field extends string>(
   };
 }
 
-export function changeFilterConditionRowField<Field extends string>(
-  row: FilterConditionDraftRow<Field>,
+export function changeFilterConditionRowField<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  row: FilterConditionDraftRow<Field, Operator>,
   field: Field,
-  fieldMap: Readonly<Record<Field, FilterConditionFieldConfig<Field>>>,
+  fieldMap: Readonly<Record<Field, FilterConditionFieldConfig<Field, Operator>>>,
   fallbackField: Field,
-): FilterConditionDraftRow<Field> {
+): FilterConditionDraftRow<Field, Operator> {
   const safeField = fieldMap[field] ? field : fallbackField;
   const config = fieldMap[safeField];
   return {
@@ -79,10 +94,13 @@ export function changeFilterConditionRowField<Field extends string>(
   };
 }
 
-export function draftToFilterConditionState<Field extends string>(
-  draft: FilterConditionDraft<Field>,
-  spec: FilterConditionSpec<Field>,
-): FilterConditionState<Field> {
+export function draftToFilterConditionState<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  draft: FilterConditionDraft<Field, Operator>,
+  spec: FilterConditionSpec<Field, Operator>,
+): FilterConditionState<Field, Operator> {
   return normalizeFilterConditionState(
     {
       match: draft.match,
@@ -96,11 +114,14 @@ export function draftToFilterConditionState<Field extends string>(
   );
 }
 
-export function removeFilterConditionAt<Field extends string>(
-  state: FilterConditionState<Field>,
+export function removeFilterConditionAt<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  state: FilterConditionState<Field, Operator>,
   index: number,
-  spec: FilterConditionSpec<Field>,
-): FilterConditionState<Field> {
+  spec: FilterConditionSpec<Field, Operator>,
+): FilterConditionState<Field, Operator> {
   return normalizeFilterConditionState(
     {
       match: state.match,
@@ -110,10 +131,13 @@ export function removeFilterConditionAt<Field extends string>(
   );
 }
 
-export function filterConditionStateTouchesField<Field extends string>(
-  state: FilterConditionState<Field>,
+export function filterConditionStateTouchesField<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>(
+  state: FilterConditionState<Field, Operator>,
   field: Field,
-  spec: FilterConditionSpec<Field>,
+  spec: FilterConditionSpec<Field, Operator>,
 ): boolean {
   return normalizeFilterConditionState(state, spec).conditions.some(
     (condition) => condition.field === field,

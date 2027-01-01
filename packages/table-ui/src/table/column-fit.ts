@@ -1,19 +1,19 @@
 /**
  * 列宽自然宽度测量：把当前表格克隆到离屏测量容器，
- * 去掉固定列组/选择列/填充列/操作列与状态行，改为自动布局后
- * 按表头与当前页已渲染数据行的自然宽度取最大值。只读 DOM，不修改原表格。
+ * 移除列组、固定功能列（选择/填充/操作）与骨架行，改为自动布局后按表头与当前页
+ * 已渲染数据单元格的自然宽度取最大值。只读 DOM，不修改原表格。
  */
-export function measureTableColumnWidths(
-  table: HTMLTableElement,
-): Record<string, number> {
+export function measureTableColumnWidths(table: HTMLTableElement): Record<string, number> {
   const clone = table.cloneNode(true) as HTMLTableElement;
   clone
-    .querySelectorAll(
-      "caption, colgroup, .col-resizer, .col-check, .col-filler, .col-actions",
-    )
-    .forEach((element) => element.remove());
+    .querySelectorAll("caption, colgroup, .col-resizer, .col-check, .col-filler, .col-actions")
+    .forEach((element) => {
+      element.remove();
+    });
   clone.querySelectorAll("tbody tr").forEach((row) => {
-    if (row.querySelector("td[colspan]")) row.remove();
+    if (row.classList.contains("skeleton-row") || row.querySelector("td[colspan]")) {
+      row.remove();
+    }
   });
   clone.querySelectorAll("[id]").forEach((element) => {
     element.removeAttribute("id");
@@ -21,16 +21,16 @@ export function measureTableColumnWidths(
   clone.querySelectorAll("[tabindex]").forEach((element) => {
     element.removeAttribute("tabindex");
   });
+  clone.removeAttribute("style");
   clone.style.tableLayout = "auto";
   clone.style.width = "max-content";
   clone.style.minWidth = "0";
   clone.style.maxWidth = "none";
   clone.style.margin = "0";
   clone.removeAttribute("aria-describedby");
+  clone.removeAttribute("aria-labelledby");
 
-  for (const cell of Array.from(
-    clone.querySelectorAll<HTMLTableCellElement>("th, td"),
-  )) {
+  for (const cell of Array.from(clone.querySelectorAll<HTMLTableCellElement>("th, td"))) {
     cell.style.position = "static";
     cell.style.width = "auto";
     cell.style.minWidth = "0";
@@ -50,9 +50,7 @@ export function measureTableColumnWidths(
 
   try {
     const headers = Array.from(
-      clone.querySelectorAll<HTMLTableCellElement>(
-        "thead th[data-column-key]",
-      ),
+      clone.querySelectorAll<HTMLTableCellElement>("thead th[data-column-key]"),
     );
     const rows = Array.from(clone.querySelectorAll<HTMLTableRowElement>("tbody tr"));
     const widths: Record<string, number> = {};

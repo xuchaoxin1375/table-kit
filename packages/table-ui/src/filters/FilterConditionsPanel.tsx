@@ -1,25 +1,25 @@
-import type {
-  FilterConditionFieldConfig,
-  FilterConditionOperator,
-  FilterConditionSpec,
-  FilterConditionState,
-} from "@table-kit/core";
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import {
   blankFilterConditionRow,
   changeFilterConditionRowField,
-  draftToFilterConditionState,
+  type FilterConditionFieldConfig,
+  type FilterConditionOperator,
+  type FilterConditionSpec,
+  type FilterConditionState,
   type FilterConditionDraft,
+  draftToFilterConditionState,
 } from "@table-kit/core";
-import { Icon } from "../ui/Icon.js";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { AnchoredPopover, type PopoverDismissReason } from "../overlays/AnchoredPopover.js";
+import { Icon } from "../ui/Icon.js";
 
 export const FILTER_CONDITIONS_PANEL_ID = "filter-conditions-panel";
 export const FILTER_CONDITIONS_PANEL_WIDTH = 560;
 
 export type FilterConditionsPanelCloseReason = "close" | PopoverDismissReason;
 
-function defaultFieldOf<Field extends string>(spec: FilterConditionSpec<Field>): Field {
+function defaultFieldOf<Field extends string, Operator extends string>(
+  spec: FilterConditionSpec<Field, Operator>,
+): Field {
   const field = spec.fields[0]?.field;
   if (!field) throw new Error("FilterConditionsPanel requires at least one field.");
   return field;
@@ -29,7 +29,10 @@ function defaultFieldOf<Field extends string>(spec: FilterConditionSpec<Field>):
  * Cloudflare 风格通用条件筛选面板：固定标题行、唯一滚动条件区、固定底栏。
  * 组件为受控草稿编辑层；URL 写入、生效状态与关闭焦点策略由宿主页面处理。
  */
-export function FilterConditionsPanel<Field extends string>({
+export function FilterConditionsPanel<
+  Field extends string,
+  Operator extends string = FilterConditionOperator,
+>({
   anchorRef,
   spec,
   panelId = FILTER_CONDITIONS_PANEL_ID,
@@ -38,21 +41,27 @@ export function FilterConditionsPanel<Field extends string>({
   appliedCount,
   focusConditionId,
   notice,
+  describeValueHint,
   onChange,
   onApply,
   onClearAll,
   onClose,
 }: {
   anchorRef: { readonly current: HTMLElement | null };
-  spec: FilterConditionSpec<Field>;
+  spec: FilterConditionSpec<Field, Operator>;
   panelId?: string;
   title?: string;
-  draft: FilterConditionDraft<Field>;
+  draft: FilterConditionDraft<Field, Operator>;
   appliedCount: number;
   focusConditionId: number | null;
   notice?: ReactNode;
-  onChange: (next: FilterConditionDraft<Field>) => void;
-  onApply: (next: FilterConditionState<Field>) => void;
+  describeValueHint?: (condition: {
+    field: Field;
+    operator: Operator;
+    value: string;
+  }) => string | null;
+  onChange: (next: FilterConditionDraft<Field, Operator>) => void;
+  onApply: (next: FilterConditionState<Field, Operator>) => void;
   onClearAll: () => void;
   onClose: (reason?: FilterConditionsPanelCloseReason) => void;
 }) {
@@ -62,9 +71,9 @@ export function FilterConditionsPanel<Field extends string>({
   const limitHintId = `${panelId}-limit-hint`;
   const applyHintId = `${panelId}-apply-hint`;
   const clearHintId = `${panelId}-clear-hint`;
-  const fallbackField = defaultFieldOf(spec);
+  const fallbackField = defaultFieldOf<Field, Operator>(spec);
   const maxConditions = spec.maxConditions;
-  const normalized = draftToFilterConditionState(draft, spec);
+  const normalized = draftToFilterConditionState<Field, Operator>(draft, spec);
   const canApply = normalized.conditions.length > 0;
   const atLimit = draft.conditions.length >= maxConditions;
   const onlyOne = draft.conditions.length <= 1;
@@ -102,7 +111,7 @@ export function FilterConditionsPanel<Field extends string>({
 
   function updateRow(
     id: number,
-    patch: Partial<FilterConditionDraft<Field>["conditions"][number]>,
+    patch: Partial<FilterConditionDraft<Field, Operator>["conditions"][number]>,
   ) {
     onChange({
       ...draft,
@@ -110,8 +119,13 @@ export function FilterConditionsPanel<Field extends string>({
     });
   }
 
-  function handleFieldChange(row: FilterConditionDraft<Field>["conditions"][number], field: Field) {
-    const next = changeFilterConditionRowField(row, field, spec.fieldMap, fallbackField);
+  function handleFieldChange(row: FilterConditionDraft<Field, Operator>["conditions"][number], field: Field) {
+    const next = changeFilterConditionRowField<Field, Operator>(
+      row,
+      field,
+      spec.fieldMap,
+      fallbackField,
+    );
     onChange({
       ...draft,
       conditions: draft.conditions.map((item) => (item.id === row.id ? next : item)),
@@ -120,7 +134,11 @@ export function FilterConditionsPanel<Field extends string>({
 
   function addCondition() {
     if (atLimit) return;
-    const row = blankFilterConditionRow(fallbackField, spec.fieldMap, fallbackField);
+    const row = blankFilterConditionRow<Field, Operator>(
+      fallbackField,
+      spec.fieldMap,
+      fallbackField,
+    );
     onChange({ ...draft, conditions: [...draft.conditions, row] });
     focusRow(row.id);
   }
@@ -222,9 +240,16 @@ export function FilterConditionsPanel<Field extends string>({
           ) : null}
           <div className="filter-condition-rows">
             {draft.conditions.map((row, index) => {
-              const config: FilterConditionFieldConfig<Field> =
+              const config: FilterConditionFieldConfig<Field, Operator> =
                 spec.fieldMap[row.field] ?? spec.fieldMap[fallbackField];
               const rowNumber = index + 1;
+              const valueHint = row.value.trim()
+                ? describeValueHint?.({
+                    field: row.field,
+                    operator: row.operator,
+                    value: row.value,
+                  })
+                : null;
               return (
                 <div key={row.id} className="filter-condition-row" data-condition-id={row.id}>
                   <select
@@ -246,7 +271,7 @@ export function FilterConditionsPanel<Field extends string>({
                     disabled={config.operators.length === 1}
                     onChange={(event) =>
                       updateRow(row.id, {
-                        operator: event.target.value as FilterConditionOperator,
+                        operator: event.target.value as Operator,
                       })
                     }
                   >
@@ -298,6 +323,11 @@ export function FilterConditionsPanel<Field extends string>({
                   >
                     <Icon name="trash" size={15} />
                   </button>
+                  {valueHint ? (
+                    <div className="filter-condition-value-hint" role="note">
+                      {valueHint}
+                    </div>
+                  ) : null}
                 </div>
               );
             })}

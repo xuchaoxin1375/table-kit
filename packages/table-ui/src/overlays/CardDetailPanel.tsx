@@ -1,53 +1,74 @@
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { useMediaQuery } from "../lib/use-media-query.js";
-import { Icon } from "../ui/Icon.js";
+import { Icon, type IconName } from "../ui/Icon.js";
 
-const PUSH_QUERY = "(min-width: 801px)";
+const PUSH_DETAIL_QUERY = "(min-width: 801px)";
+
+export interface CardDetailField {
+  key: string;
+  label: string;
+  content: ReactNode;
+  className?: string;
+  title?: string;
+}
+
+export interface CardDetailAction {
+  id: string;
+  label: string;
+  icon?: IconName;
+  variant?: "primary" | "secondary";
+  /** 默认在退出完成后执行并关闭面板；为 false 时立即执行且保持面板打开。 */
+  closeOnSelect?: boolean;
+  onSelect?: () => void;
+  /** 原生外链动作；点击时关闭面板并交给浏览器/Electron 打开。 */
+  href?: string;
+  external?: boolean;
+  disabled?: boolean;
+  disabledReason?: string;
+}
 
 /**
- * 卡片条目详情面板：宽屏为推开式右侧抽屉（原生 dialog.show()，无遮罩、不抢主内容焦点），
- * 窄屏为模态底部弹窗（showModal）。退出动画期间保持挂载与宿主让位类名，结束后再回调关闭或打开完整详情。
- * 打开完整详情的回调由宿主负责切换面板状态，从而保证两层不叠加。
+ * 简洁卡片的通用“更多字段与操作”面板：
+ * 桌面（>800px）为推开式右侧抽屉（非模态，主内容收缩让位、不覆盖分层）；
+ * 窄屏（≤800px）为原生模态底部弹窗；两种形态都不改变卡片高度或撑开网格行。
+ * 退出时先保持挂载播放退场，完成后再关闭并执行延后的目标动作。
  */
 export function CardDetailPanel({
   title,
+  closeLabel = "关闭更多字段",
+  badges,
+  fields,
+  actions = [],
   children,
   onClose,
-  onOpenDetail,
-  detailLabel = "查看详情",
-  copyLabel = "复制",
-  onCopy,
-  closeLabel = "关闭详情面板",
-  pushQuery = PUSH_QUERY,
   pushBodyClass = "card-detail-pushed",
+  className,
 }: {
   title: string;
-  children: ReactNode;
-  onClose: () => void;
-  onOpenDetail?: () => void;
-  detailLabel?: string;
-  copyLabel?: string;
-  onCopy?: () => void;
   closeLabel?: string;
-  pushQuery?: string;
+  badges?: ReactNode;
+  fields?: readonly CardDetailField[];
+  actions?: readonly CardDetailAction[];
+  /** 额外正文内容，渲染在徽标与字段列表之前。 */
+  children?: ReactNode;
+  onClose: () => void;
   pushBodyClass?: string;
+  className?: string;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
-  const isPush = useMediaQuery(pushQuery);
+  const isPush = useMediaQuery(PUSH_DETAIL_QUERY);
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
-  const pendingActionRef = useRef<"close" | "open" | null>(null);
+  const pendingActionRef = useRef<(() => void) | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
-  const onOpenDetailRef = useRef(onOpenDetail);
-  onOpenDetailRef.current = onOpenDetail;
 
-  function requestClose(action: "close" | "open" = "close") {
+  function requestClose(afterExit?: () => void) {
     if (closingRef.current) return;
     closingRef.current = true;
-    pendingActionRef.current = action;
+    pendingActionRef.current = afterExit ?? null;
     setClosing(true);
   }
 
@@ -61,12 +82,15 @@ export function CardDetailPanel({
       finished = true;
       const action = pendingActionRef.current;
       pendingActionRef.current = null;
-      if (action === "open" && onOpenDetailRef.current) onOpenDetailRef.current();
-      else onCloseRef.current();
+      onCloseRef.current();
+      action?.();
     };
     const handleAnimationEnd = (event: AnimationEvent) => {
       if (event.target !== dialog) return;
-      if (event.animationName === "filter-sheet-down" || event.animationName === "card-detail-push-out") {
+      if (
+        event.animationName === "filter-sheet-down" ||
+        event.animationName === "card-detail-push-out"
+      ) {
         finish();
       }
     };
@@ -104,12 +128,15 @@ export function CardDetailPanel({
     };
   }, [isPush]);
 
+  const fieldList = fields ?? [];
+
   return (
     <dialog
       ref={dialogRef}
-      className={`filter-sheet card-detail-panel${isPush ? " card-detail-push" : ""}`}
+      className={`filter-sheet toolbar-sheet card-detail-panel${isPush ? " card-detail-push" : ""}${
+        className ? ` ${className}` : ""
+      }`}
       data-presentation={isPush ? "push" : "sheet"}
-      data-popover-drawer={isPush ? "push" : undefined}
       data-state={closing ? "closing" : "open"}
       aria-labelledby={titleId}
       aria-modal={isPush ? undefined : "true"}
@@ -153,23 +180,65 @@ export function CardDetailPanel({
           <Icon name="x" size={17} />
         </button>
       </div>
-      <div className="filter-sheet-body">{children}</div>
-      {onCopy || onOpenDetail ? (
+      <div className="filter-sheet-body">
+        {children}
+        {badges ? <div className="data-card-badges card-detail-panel-badges">{badges}</div> : null}
+        {fieldList.length > 0 ? (
+          <dl className="detail-pairs data-card-detail-pairs card-detail-panel-fields">
+            {fieldList.map((field) => (
+              <div key={field.key} style={{ display: "contents" }}>
+                <dt>{field.label}</dt>
+                <dd className={field.className} title={field.title}>
+                  {field.content}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+      {actions.length > 0 ? (
         <div className="filter-sheet-footer">
-          {onCopy ? (
-            <button className="btn btn-secondary btn-sm" type="button" onClick={onCopy}>
-              <Icon name="copy" size={13} /> {copyLabel}
-            </button>
-          ) : null}
-          {onOpenDetail ? (
-            <button
-              className="btn btn-primary btn-sm"
-              type="button"
-              onClick={() => requestClose("open")}
-            >
-              {detailLabel}
-            </button>
-          ) : null}
+          {actions.map((action) => {
+            const className = `btn btn-${action.variant ?? "secondary"} btn-sm`;
+            const content = (
+              <>
+                {action.icon ? <Icon name={action.icon} size={13} /> : null} {action.label}
+              </>
+            );
+            if (action.href && !action.disabled) {
+              return (
+                <a
+                  key={action.id}
+                  className={className}
+                  href={action.href}
+                  target={action.external ? "_blank" : undefined}
+                  rel={action.external ? "noopener noreferrer" : undefined}
+                  onClick={() => {
+                    action.onSelect?.();
+                    requestClose();
+                  }}
+                >
+                  {content}
+                </a>
+              );
+            }
+            return (
+              <button
+                key={action.id}
+                className={className}
+                type="button"
+                disabled={action.disabled}
+                title={action.disabled ? action.disabledReason : undefined}
+                onClick={() => {
+                  if (action.disabled) return;
+                  if (action.closeOnSelect === false) action.onSelect?.();
+                  else requestClose(action.onSelect);
+                }}
+              >
+                {content}
+              </button>
+            );
+          })}
         </div>
       ) : null}
     </dialog>

@@ -65,7 +65,7 @@ const preset = resolveTablePreset("action");
 
 ### 示例与模板
 
-[![工作台表档位样张：显示选项、条件筛选、独立滚动视口与吸底表尾](https://raw.githubusercontent.com/xuchaoxin1375/table-kit/main/docs/assets/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/)
+[![工作台表档位样张：显示选项、条件筛选、独立滚动视口与吸底表尾](https://xuchaoxin1375.github.io/table-kit/showcase/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/)
 
 - 在线示例：[四档表格演示](https://xuchaoxin1375.github.io/table-kit/)；源码位于 `apps/workbench`，推送 `main` 后由 GitHub Actions 构建并部署到 GitHub Pages。
 - 四档可复制模板位于 `recipes/shared/` 与 `recipes/{basic,lookup,action,workbench}/`，说明见 [四档表格 recipes](recipes/README.md)。

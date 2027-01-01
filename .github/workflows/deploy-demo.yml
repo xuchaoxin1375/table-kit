@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/deploy-demo.yml"
       - "apps/workbench/**"
+      - "docs/assets/**"
       - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -39,6 +40,10 @@ jobs:
         run: pnpm --filter table-kit-workbench build
         env:
           TABLE_KIT_DEMO_BASE: ${{ steps.pages.outputs.base_path }}
+      - name: Copy showcase images
+        run: |
+          mkdir -p apps/workbench/dist/showcase
+          cp docs/assets/*.png apps/workbench/dist/showcase/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/workbench/dist

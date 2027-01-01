@@ -18,10 +18,10 @@
 
 | 档位 | 样张 |
 | --- | --- |
-| 基础表 | [![基础表：排序、列宽、分页与吸底表尾](../docs/assets/demo-basic.png)](https://xuchaoxin1375.github.io/table-kit/) |
-| 查找表 | [![查找表：搜索与列头值筛](../docs/assets/demo-lookup.png)](https://xuchaoxin1375.github.io/table-kit/) |
-| 操作表 | [![操作表：选择、批量条、粘性操作列与横向代理滚动条](../docs/assets/demo-action.png)](https://xuchaoxin1375.github.io/table-kit/) |
-| 工作台表 | [![工作台表：显示选项、条件层、独立滚动视口与筛选导出](../docs/assets/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 基础表 | [![基础表：排序、列宽、分页与吸底表尾](https://xuchaoxin1375.github.io/table-kit/showcase/demo-basic.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 查找表 | [![查找表：搜索与列头值筛](https://xuchaoxin1375.github.io/table-kit/showcase/demo-lookup.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 操作表 | [![操作表：选择、批量条、粘性操作列与横向代理滚动条](https://xuchaoxin1375.github.io/table-kit/showcase/demo-action.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 工作台表 | [![工作台表：显示选项、条件层、独立滚动视口与筛选导出](https://xuchaoxin1375.github.io/table-kit/showcase/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/) |
 
 使用方式：
 

@@ -1,6 +1,6 @@
 ## 示例样张
 
-本目录存放 `apps/workbench` 四档演示的静态样张，供根 README、recipes 使用说明与发布页面预览。在线可交互版本见 [四档表格演示](https://xuchaoxin1375.github.io/table-kit/)。
+本目录存放 `apps/workbench` 四档演示的静态样张，供根 README、recipes 使用说明与发布页面预览。在线可交互版本见 [四档表格演示](https://xuchaoxin1375.github.io/table-kit/)；部署流水线会把本目录图片复制到演示站点的 `showcase/` 路径，README 与 recipes 引用该路径，避免依赖 `raw.githubusercontent.com` 的可用性。
 
 | 文件 | 档位 | 展示内容 |
 | --- | --- | --- |

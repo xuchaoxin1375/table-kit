@@ -1,15 +1,19 @@
 import { type RefObject, useLayoutEffect } from "react";
-import { computeAnchoredPopoverHorizontal } from "@table-kit/core";
+import {
+  ANCHORED_POPOVER_REFRESH_EVENT,
+  computeAnchoredPopoverHorizontal,
+} from "@table-kit/core";
 
 type AnchoredTarget = { readonly current: HTMLElement | null };
 
 /**
  * 推开式抽屉打开时，气泡右缘停在抽屉左侧，保持“主内容与抽屉并列”的空间关系。
- * 宿主用 `data-popover-drawer="push"` 标记推开式抽屉容器。抽屉的平移进场动画不影响其布局宽度，
- * 因此按视口右缘与抽屉宽度计算边界。
+ * 抽屉的平移进场动画不影响其布局宽度，因此按视口右缘与抽屉宽度计算边界。
  */
 function findRightBoundary(viewportWidth: number): number {
-  const drawer = document.querySelector<HTMLElement>('[data-popover-drawer="push"]');
+  const drawer = document.querySelector<HTMLElement>(
+    '[data-popover-drawer="push"], dialog.drawer.drawer-push[open], dialog.card-detail-push[open]',
+  );
   if (!drawer) return viewportWidth;
   const rect = drawer.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return viewportWidth;
@@ -30,6 +34,7 @@ export function useAnchoredPopover({
   narrowInset = 8,
   flipThreshold = 300,
   preferAbove = false,
+  sidePlacement,
 }: {
   panelRef: RefObject<HTMLElement | null>;
   anchorRef?: AnchoredTarget;
@@ -40,6 +45,7 @@ export function useAnchoredPopover({
   narrowInset?: number;
   flipThreshold?: number;
   preferAbove?: boolean;
+  sidePlacement?: "right" | "left";
 }) {
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -55,6 +61,7 @@ export function useAnchoredPopover({
         ? offsetParent
         : null;
     let frame = 0;
+    let refreshFrame = 0;
 
     const updatePosition = () => {
       frame = 0;
@@ -72,6 +79,137 @@ export function useAnchoredPopover({
           ? containerRect.top + container.clientTop + container.clientHeight
           : viewportHeight;
       const rightBoundary = isNarrow ? viewportWidth : findRightBoundary(viewportWidth);
+      const topbarHeight =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--topbar-h"),
+        ) || 56;
+      const insideOpenDialog =
+        container instanceof HTMLDialogElement &&
+        container.open &&
+        containerRect !== null &&
+        containerRect.height > 0;
+      const dialogBody = insideOpenDialog ? panel.closest(".modal-body") : null;
+      const dialogBodyRect = dialogBody?.getBoundingClientRect() ?? null;
+      const minTop = insideOpenDialog
+        ? Math.max(margin, (dialogBodyRect?.top ?? containerRect.top) + 8)
+        : topbarHeight + margin;
+      const maxBottom = insideOpenDialog
+        ? Math.min(viewportHeight - margin, (dialogBodyRect?.bottom ?? containerRect.bottom) - 8)
+        : viewportHeight - margin;
+      const horizontalLeftBoundary = insideOpenDialog
+        ? Math.max(margin, (dialogBodyRect?.left ?? containerRect.left) + 8)
+        : undefined;
+      const horizontalRightBoundary = insideOpenDialog
+        ? Math.min(rightBoundary, (dialogBodyRect?.right ?? containerRect.right) - 8 + margin)
+        : rightBoundary;
+
+      if (sidePlacement && anchorRect) {
+        const availableHeight = Math.max(0, Math.floor(maxBottom - minTop));
+        const sideWidth = Math.min(
+          maxWidth,
+          Math.max(0, rightBoundary - margin * 2),
+          Math.max(0, viewportWidth - margin * 2),
+        );
+        const fitsRight = anchorRect.right + gap + sideWidth <= rightBoundary - margin;
+        const fitsLeft = anchorRect.left - gap - sideWidth >= margin;
+        const side =
+          sidePlacement === "right"
+            ? fitsRight
+              ? "right"
+              : fitsLeft
+                ? "left"
+                : null
+            : fitsLeft
+              ? "left"
+              : fitsRight
+                ? "right"
+                : null;
+        panel.style.width = `${sideWidth}px`;
+        panel.style.maxHeight = `${availableHeight}px`;
+        panel.style.top = "auto";
+        panel.style.bottom = "auto";
+        panel.style.right = "auto";
+        panel.style.left = "auto";
+
+        if (side) {
+          const panelHeight = Math.min(panel.scrollHeight, availableHeight);
+          const centeredTop = anchorRect.top + anchorRect.height / 2 - panelHeight / 2;
+          const top = Math.min(
+            Math.max(centeredTop, minTop),
+            Math.max(minTop, viewportHeight - margin - panelHeight),
+          );
+          const left =
+            side === "right" ? anchorRect.right + gap : anchorRect.left - gap - sideWidth;
+          panel.dataset.placement = side;
+          panel.dataset.anchored = "true";
+          if (!containerRect) {
+            panel.style.position = "fixed";
+            panel.style.left = `${left}px`;
+            panel.style.top = `${top}px`;
+          } else {
+            panel.style.position = "absolute";
+            panel.style.left = `${left - (containerLeft ?? 0)}px`;
+            panel.style.top = `${top - containerTop}px`;
+          }
+          const arrowEdge = Math.min(18, panelHeight / 2);
+          const arrowY = Math.min(
+            Math.max(anchorRect.top + anchorRect.height / 2 - top, arrowEdge),
+            Math.max(arrowEdge, panelHeight - arrowEdge),
+          );
+          panel.style.setProperty("--popover-arrow-y", `${arrowY}px`);
+          return;
+        }
+
+        // Narrow viewports fall back to below/above with horizontal clamping.
+        const width = sideWidth;
+        const { left } = computeAnchoredPopoverHorizontal({
+          anchorLeft: anchorRect.left,
+          containerLeft,
+          containerWidth: container?.clientWidth ?? 0,
+          isNarrow,
+          maxWidth: width,
+          margin,
+          narrowInset,
+          viewportWidth,
+          rightBoundary: horizontalRightBoundary,
+          leftBoundary: horizontalLeftBoundary,
+        });
+        const spaceBelow = maxBottom - (anchorRect.bottom + gap) - margin;
+        const spaceAbove = anchorRect.top - gap - minTop;
+        const naturalHeight = panel.scrollHeight;
+        const fitsBelow = spaceBelow >= naturalHeight;
+        const fitsAbove = spaceAbove >= naturalHeight;
+        const placeAbove = !fitsBelow && (fitsAbove || spaceAbove > spaceBelow);
+        const available = Math.max(0, Math.floor(placeAbove ? spaceAbove : spaceBelow));
+        panel.dataset.placement = placeAbove ? "above" : "below";
+        panel.dataset.anchored = "true";
+        panel.style.maxHeight = `${available}px`;
+        if (!containerRect) {
+          panel.style.position = "fixed";
+          panel.style.left = `${left}px`;
+          if (placeAbove) {
+            panel.style.bottom = `${viewportHeight - anchorRect.top + gap}px`;
+          } else {
+            panel.style.top = `${anchorRect.bottom + gap}px`;
+          }
+        } else {
+          panel.style.position = "absolute";
+          panel.style.left = `${left - (containerLeft ?? 0)}px`;
+          if (placeAbove) {
+            panel.style.bottom = `${containerBottom - anchorRect.top + gap}px`;
+          } else {
+            panel.style.top = `${anchorRect.bottom - containerTop + gap}px`;
+          }
+        }
+        const arrowEdge = Math.min(18, width / 2);
+        const arrowCenter = anchorRect.left + anchorRect.width / 2 - left;
+        const arrowX = Math.min(
+          Math.max(arrowCenter, arrowEdge),
+          Math.max(arrowEdge, width - arrowEdge),
+        );
+        panel.style.setProperty("--popover-arrow-x", `${arrowX}px`);
+        return;
+      }
 
       const { left, width } = computeAnchoredPopoverHorizontal({
         anchorLeft: anchorRect ? anchorRect.left : null,
@@ -82,17 +220,13 @@ export function useAnchoredPopover({
         margin,
         narrowInset,
         viewportWidth,
-        rightBoundary,
+        rightBoundary: horizontalRightBoundary,
+        leftBoundary: horizontalLeftBoundary,
       });
 
-      const topbarHeight =
-        Number.parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue("--topbar-h"),
-        ) || 56;
-      const minTop = topbarHeight + margin;
       const spaceBelow = anchorRect
-        ? viewportHeight - (anchorRect.bottom + gap) - margin
-        : viewportHeight - margin - minTop;
+        ? maxBottom - (anchorRect.bottom + gap) - margin
+        : maxBottom - margin - minTop;
       const spaceAbove = anchorRect ? anchorRect.top - gap - minTop : 0;
       const naturalHeight = panel.scrollHeight;
       const fitsAbove = spaceAbove >= naturalHeight;
@@ -141,9 +275,21 @@ export function useAnchoredPopover({
     };
 
     updatePosition();
+    const refreshAfterLayout = () => {
+      if (refreshFrame) window.cancelAnimationFrame(refreshFrame);
+      refreshFrame = window.requestAnimationFrame(() => {
+        // 等粘顶表头的 translateY 完成一次布局/绘制后再读取锚点矩形，避免用旧偏移定位。
+        refreshFrame = window.requestAnimationFrame(() => {
+          refreshFrame = 0;
+          updatePosition();
+        });
+      });
+    };
     window.addEventListener("resize", schedule);
     // 表格容器横滚或页面滚动时锚点会相对定位容器移动，捕获阶段监听所有滚动重算位置。
     window.addEventListener("scroll", schedule, true);
+    // 页面级粘顶表头或工具栏高度变化时，锚点会受吸顶偏移移动，布局应用后再刷新气泡位置。
+    window.addEventListener(ANCHORED_POPOVER_REFRESH_EVENT, refreshAfterLayout);
     const observer = new ResizeObserver(schedule);
     const anchor = anchorRef?.current ?? fallbackAnchorRef?.current;
     if (anchor) observer.observe(anchor);
@@ -154,8 +300,10 @@ export function useAnchoredPopover({
     if (document.body) observer.observe(document.body);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
+      if (refreshFrame) window.cancelAnimationFrame(refreshFrame);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
+      window.removeEventListener(ANCHORED_POPOVER_REFRESH_EVENT, refreshAfterLayout);
       observer.disconnect();
     };
   }, [
@@ -168,5 +316,6 @@ export function useAnchoredPopover({
     narrowInset,
     flipThreshold,
     preferAbove,
+    sidePlacement,
   ]);
 }

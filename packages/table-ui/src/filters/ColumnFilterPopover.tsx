@@ -14,7 +14,7 @@ import { useFilterPanelOverlays } from "./useFilterPanelOverlays.js";
 export type { ColumnFilterOption } from "./FilterOptionList.js";
 
 export const DEFAULT_COLUMN_FILTER_RESIZE = {
-  storageKey: "table-workbench.filter-width:column",
+  storageKey: "filter-popover-width:column",
   label: "调整筛选面板宽度",
   defaultWidth: 320,
   minWidth: 280,
@@ -168,6 +168,8 @@ export function ColumnFilterPopover({
         exportButtonRef={exportButtonRef}
         exportMenu={
           <FilterExportMenu
+            portal={!narrow}
+            anchorRef={exportButtonRef}
             resultCount={resultCount}
             entityNoun={entityNoun}
             countsDisabled={countsDisabled}

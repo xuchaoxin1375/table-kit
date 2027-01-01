@@ -52,7 +52,7 @@ const preset = resolveTablePreset("action");
 ### 当前范围与边界
 
 - 已包含从 `skills-for-developer` 的 `table-workbench` 迁移的核心逻辑、UI 组件、样式、四档能力清单与示例宿主。
-- `domain-dashboard` 通过提交到仓库的 `vendor/table-kit/*.tgz` 消费 `@table-kit/core` 与 `@table-kit/ui`，单独克隆无需同级源码目录；纯逻辑模块、交互 hooks、`TableParts`、`ColumnResizer`、`TableFooter`、`TablePagination`、`ViewModeToggle`、`SelectionScopeMenu`、`Dialog`、`FilterBottomSheet` 及部分筛选基础原语已改为从包重导出，图标统一复用包内 `Icon`。
+- `domain-dashboard` 通过提交到仓库的 `vendor/table-kit/*.tgz` 消费 `@table-kit/core` 与 `@table-kit/ui`，单独克隆无需同级源码目录；纯逻辑模块、交互 hooks、`TableParts`、`ColumnResizer`、`TableFooter`、`TablePagination`、`ViewModeToggle`、`BulkActionBar`、`SelectionScopeMenu`、`AnchoredPopover`/`useAnchoredPopover`/`PopoverResizeHandle`、`ToolbarMoreSheet`、`RowContextMenu`、`DisplayPanel`、`Dialog`、筛选基础/浮层原语与 `TableOverlayScrollbars` 已改为从包重导出，图标统一复用包内 `Icon`。
 - 跨仓库打包产物：`pnpm pack:packages` 生成 `dist-packages/*.tgz`；消费方把 tarball 放入仓库内 vendor 目录并通过 `pnpm-workspace.yaml` 的 `overrides` 解析包间依赖，即可在没有 registry 的情况下保持可移植构建。
 - 示例宿主保留中性演示数据与档位切换，业务项目应只复用包原语或对应 recipe，不复制演示数据与页面外壳。
 - 四档可复制模板位于 `recipes/shared/` 与 `recipes/{basic,lookup,action,workbench}/`，说明见 [四档表格 recipes](recipes/README.md)；尚未迁移的复杂浮层/筛选面板按设计文档继续分批推进。

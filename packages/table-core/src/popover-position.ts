@@ -1,3 +1,5 @@
+export const ANCHORED_POPOVER_REFRESH_EVENT = "table-kit:refresh-anchored-popover";
+
 export interface AnchoredPopoverHorizontalInput {
   anchorLeft: number | null;
   containerLeft: number | null;

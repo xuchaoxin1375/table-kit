@@ -16,3 +16,6 @@ export * from "./table-preferences.js";
 export * from "./toolbar-overflow.js";
 export * from "./toolbar-tier.js";
 export * from "./view-mode.js";
+export * from "./table-scrollbar.js";
+export * from "./page-scrollbar.js";
+export * from "./table-viewport.js";

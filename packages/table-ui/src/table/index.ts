@@ -7,6 +7,7 @@ export * from "./RowContextMenu.js";
 export * from "./SelectionScopeMenu.js";
 export * from "./TableFooter.js";
 export * from "./TablePagination.js";
+export * from "./TableOverlayScrollbars.js";
 export * from "./TableParts.js";
 export * from "./TableScrollbar.js";
 export * from "./use-column-auto-fit.js";

@@ -59,6 +59,7 @@ const preset = resolveTablePreset("action");
 - 组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。
 - 样式使用语义 CSS 自定义属性与共享玻璃预设；宿主通过覆盖令牌映射到自身设计系统。
 - 条件筛选原语 `FilterConditionsPanel`、`FilterConditionChips` 及其核心模型支持自定义操作符联合类型（默认 10 种操作符，宿主可仅使用 `contains`/`equals`/`startsWith`/`endsWith` 等子集），并提供 `describeValueHint` 与 `summarizeCondition` 回调承载宿主字段语义。
+- 滚动条：`TableScrollbar` 提供表尾顶部的轻量横向代理条（宿主需隐藏原生横向滚动条）；`TableOverlayScrollbars` 配合 `.table-card.table-viewport-card`、`.table-scroll-frame` 与 `.table-scroll` 提供表格独立滚动视口的横向与右侧纵向常驻滚动条，包含步进箭头、无溢出满轨淡显、表尾/批量条避让与视口高度预算。两种模式互斥，不要同时挂载。
 
 ### 示例与模板
 

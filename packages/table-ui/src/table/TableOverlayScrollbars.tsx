@@ -8,7 +8,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import {
-  computePageScrollbarThumb,
+  computeVerticalScrollbarThumb,
   scrollTopForThumbCenter,
   scrollTopFromThumbDrag,
 } from "table-kit-core";
@@ -120,7 +120,7 @@ export function TableOverlayScrollbars({
       hThumbRef.current.style.transform = `translate3d(${horizontal.visible ? horizontal.offset : 0}px, 0, 0)`;
     }
 
-    const vertical = computePageScrollbarThumb({
+    const vertical = computeVerticalScrollbarThumb({
       scrollHeight: metrics.scrollHeight,
       clientHeight: metrics.clientHeight,
       trackHeight: metrics.trackHeight,
@@ -400,7 +400,7 @@ export function TableOverlayScrollbars({
     const track = vTrackRef.current;
     if (!target || !track) return;
     const metrics = metricsRef.current;
-    const state = computePageScrollbarThumb({
+    const state = computeVerticalScrollbarThumb({
       scrollHeight: metrics.scrollHeight,
       clientHeight: metrics.clientHeight,
       trackHeight: metrics.trackHeight,

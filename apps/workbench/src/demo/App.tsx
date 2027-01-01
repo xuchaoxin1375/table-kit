@@ -71,6 +71,7 @@ import {
   SelectionScopeTrigger,
 } from "table-kit-ui";
 import { TableFooter } from "table-kit-ui";
+import { TableOverlayScrollbars } from "table-kit-ui";
 import { TablePagination } from "table-kit-ui";
 import { TableScrollbar } from "table-kit-ui";
 import { useColumnAutoFit } from "table-kit-ui";
@@ -151,7 +152,7 @@ const TIER_INFO: readonly { key: DemoTier; label: string; description: string }[
     key: "workbench",
     label: "工作台表",
     description:
-      "工作台表：增加显示选项三页签、列头列序拖动、Cloudflare 条件层、多字段窄屏抽屉与筛选导出菜单。",
+      "工作台表：增加显示选项三页签、列头列序拖动、Cloudflare 条件层、多字段窄屏抽屉、筛选导出菜单与独立滚动视口（纵横常驻滚动条）。",
   },
 ];
 
@@ -233,6 +234,7 @@ export function App() {
     "table-workbench.demo-card-display-mode.v1",
   );
   const [tier, setTier] = useState<DemoTier>("workbench");
+  const [overlayViewportEnabled, setOverlayViewportEnabled] = useState(true);
   const [dataState, setDataState] = useState<DemoDataState>("ready");
   const [query, setQuery] = useState("");
   const [conditionState, setConditionState] =
@@ -295,12 +297,15 @@ export function App() {
       conditionFilter: tier === "workbench",
       groupColumnFilter: tier === "workbench",
       proxyScrollbar: tier === "operations" || tier === "workbench",
+      overlayScrollbars: tier === "workbench",
       cardView: tier === "operations" || tier === "workbench",
     }),
     [tier],
   );
   const effectiveViewMode: ListViewMode = capabilities.cardView ? viewMode : "table";
   const cardView = effectiveViewMode === "card";
+  const overlayViewportActive =
+    capabilities.overlayScrollbars && overlayViewportEnabled && !cardView;
   const showInlineToolbarActions = !isNarrow && toolbarTier !== "compact";
   const showInlineViewSwitch = !isNarrow && toolbarTier === "wide";
   const inlineCondition = showInlineToolbarActions && capabilities.conditionFilter;
@@ -1033,6 +1038,41 @@ export function App() {
   const hasCardMoreSections = cardView || (!inlineViewSwitch && capabilities.cardView);
   const morePlan = planToolbarOverflow(moreItems, hasCardMoreSections);
   const toolbarSummary = `第 ${total === 0 ? 0 : start + 1}–${Math.min(start + pageSize, total)} 条，共 ${total} 条`;
+  const tableView = (
+    <DemoTable
+      columns={visibleColumns}
+      widths={prefs.prefs.widths}
+      rows={pageItems}
+      selectedIds={selectedIds}
+      activeFilterField={activeColumnFilter}
+      filterValueCounts={filterValueCounts}
+      capabilities={capabilities}
+      sort={sort}
+      contextTargetId={contextMenu?.item.id ?? null}
+      dataState={dataState}
+      error={dataState === "error" ? "条目加载失败，请重试。" : null}
+      emptyMessage={emptyMessage}
+      hasActiveFilters={hasActiveFilters}
+      onClearFilters={() => clearAllFilters(capabilities.search)}
+      onRetry={() => setDataState("ready")}
+      onResizeColumn={(key, value) => prefs.setWidth(key, value)}
+      onAutoFitColumn={handleAutoFitColumn}
+      onSort={handleSort}
+      onToggleFilter={openColumnFilter}
+      onFilterButtonRef={onFilterButtonRef}
+      onTogglePageSelection={togglePageSelection}
+      onToggleRowSelected={toggleRowSelected}
+      onEditRow={handleEditRow}
+      onRowClick={handleEditRow}
+      onOpenStatusHelp={() => setStatusHelpOpen(true)}
+      onRowContextMenu={openRowContextMenu}
+      onRowKeyDown={handleRowKeyDown}
+      getHeaderProps={drag.getHeaderProps}
+      dragLiveMessage={capabilities.columnOrder ? drag.liveMessage : ""}
+      scrollRef={scrollRef}
+      tableRef={tableRef}
+    />
+  );
 
   return (
     <main className="demo-page" style={pageStyle}>
@@ -1057,6 +1097,22 @@ export function App() {
               </button>
             ))}
           </div>
+          {capabilities.overlayScrollbars ? (
+            <button
+              className="btn btn-secondary btn-sm"
+              type="button"
+              aria-pressed={overlayViewportActive}
+              disabled={cardView}
+              title={
+                cardView
+                  ? "卡片视图不启用表格独立滚动视口"
+                  : "切换表格独立滚动视口：表头吸顶、右侧纵向与底部横向常驻滚动条"
+              }
+              onClick={() => setOverlayViewportEnabled((enabled) => !enabled)}
+            >
+              <Icon name="table" size={14} /> 独立滚动视口：{overlayViewportActive ? "开" : "关"}
+            </button>
+          ) : null}
           <label className="demo-state-select">
             <span>数据状态</span>
             <select
@@ -1316,9 +1372,16 @@ export function App() {
 
       <section className="demo-table-section" aria-label="条目表格">
         <div
-          className={`table-card demo-table-card${
-            capabilities.proxyScrollbar ? " has-proxy-scrollbar" : ""
-          }`}
+          className={[
+            "table-card",
+            "demo-table-card",
+            capabilities.proxyScrollbar && !cardView && !overlayViewportActive
+              ? "has-proxy-scrollbar"
+              : "",
+            overlayViewportActive ? "table-viewport-card" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           data-bulk-mode={
             capabilities.selection ? (bulkMode.batchActive ? "true" : "false") : undefined
           }
@@ -1343,40 +1406,17 @@ export function App() {
                 void copyItemName(name);
               }}
             />
+          ) : overlayViewportActive ? (
+            <div className="table-scroll-frame">
+              {tableView}
+              <TableOverlayScrollbars
+                targetRef={scrollRef}
+                horizontalLabel="横向滚动条目列表"
+                verticalLabel="纵向滚动条目列表"
+              />
+            </div>
           ) : (
-            <DemoTable
-              columns={visibleColumns}
-              widths={prefs.prefs.widths}
-              rows={pageItems}
-              selectedIds={selectedIds}
-              activeFilterField={activeColumnFilter}
-              filterValueCounts={filterValueCounts}
-              capabilities={capabilities}
-              sort={sort}
-              contextTargetId={contextMenu?.item.id ?? null}
-              dataState={dataState}
-              error={dataState === "error" ? "条目加载失败，请重试。" : null}
-              emptyMessage={emptyMessage}
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={() => clearAllFilters(capabilities.search)}
-              onRetry={() => setDataState("ready")}
-              onResizeColumn={(key, value) => prefs.setWidth(key, value)}
-              onAutoFitColumn={handleAutoFitColumn}
-              onSort={handleSort}
-              onToggleFilter={openColumnFilter}
-              onFilterButtonRef={onFilterButtonRef}
-              onTogglePageSelection={togglePageSelection}
-              onToggleRowSelected={toggleRowSelected}
-              onEditRow={handleEditRow}
-              onRowClick={handleEditRow}
-              onOpenStatusHelp={() => setStatusHelpOpen(true)}
-              onRowContextMenu={openRowContextMenu}
-              onRowKeyDown={handleRowKeyDown}
-              getHeaderProps={drag.getHeaderProps}
-              dragLiveMessage={capabilities.columnOrder ? drag.liveMessage : ""}
-              scrollRef={scrollRef}
-              tableRef={tableRef}
-            />
+            tableView
           )}
           {capabilities.selection && bulkMode.batchActive ? (
             <BulkActionBar
@@ -1410,7 +1450,7 @@ export function App() {
           <TableFooter
             footerRef={setStickyFooterElement}
             scrollbar={
-              capabilities.proxyScrollbar && !cardView ? (
+              capabilities.proxyScrollbar && !cardView && !overlayViewportActive ? (
                 <TableScrollbar targetRef={scrollRef} label="横向滚动条目列表" />
               ) : null
             }

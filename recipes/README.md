@@ -138,15 +138,17 @@ const summary = summarizeSelection(selectedIds, filteredIds);
 适用任务：列多、操作密集、需要列偏好、条件筛选与完整导出路径的宽表。
 
 - 在操作表上增加 `displayPanel`、`columnOrder`、`conditionFilter`、`dualFilter`、`filterExportMenu`、`filterGroupTabs`、`overlayScrollbars`。
-- 组合原语：操作表原语 + `DisplayPanel`、`useColumnOrderDrag`、`useColumnAutoFit`、`FilterConditionsPanel`、`FilterConditionChips`、`FilterGroupTabsPanel`、`FilterExportMenu`、`TableScrollbar`、`TableFooter` 顶部滚动条槽位。
+- 组合原语：操作表原语 + `DisplayPanel`、`useColumnOrderDrag`、`useColumnAutoFit`、`FilterConditionsPanel`、`FilterConditionChips`、`FilterGroupTabsPanel`、`FilterExportMenu`、`TableOverlayScrollbars`、`TableFooter` 顶部滚动条槽位（`TableScrollbar` 用于未启用独立视口时的横向代理条）。
 - 宿主接线：显示列/列顺序/列宽偏好、列头拖拽与显示选项共享同一 `columnOrder`、条件层草稿/应用与 chips 同步、双入口 AND 与同字段重叠说明、导出计数与筛选结果回调、独立滚动视口与吸底表尾避让。
 - 约束：条件层与列头值筛共用 URL/查询状态；筛选导出与动作作用域一致；列宽自适应禁用原因由宿主传入。
+- 滚动条：启用 `overlayScrollbars` 时使用 `TableOverlayScrollbars` 与 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构，横向槽自动挂入 `TableFooter` 槽位、纵向槽占右侧独立列；不要同时挂载 `TableScrollbar`。未启用独立视口的 `action` 档使用 `TableScrollbar` 轻量横向代理，并由宿主隐藏原生横向滚动条。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";
-import { DisplayPanel, FilterConditionsPanel, FilterConditionChips, TableFooter } from "table-kit-ui";
+import { DisplayPanel, FilterConditionsPanel, FilterConditionChips, TableFooter, TableOverlayScrollbars } from "table-kit-ui";
 
 const { capabilities } = resolveTablePreset("workbench");
+const scrollRef = useRef<HTMLElement>(null);
 
 <DisplayPanel
   open={displayOpen}
@@ -166,7 +168,19 @@ const { capabilities } = resolveTablePreset("workbench");
   {...conditionProps}
 />
 <FilterConditionChips state={conditionState} spec={conditionSpec} onEdit={editCondition} onRemove={removeCondition} onClearAll={clearConditions} />
-<TableFooter summary={rangeSummary} pagination={pagination} scrollbar={<TableScrollbar {...scrollbarProps} />} />
+<div className="table-card table-viewport-card">
+  <div className="table-scroll-frame">
+    <section ref={scrollRef} className="table-scroll" tabIndex={0} aria-label="条目列表，可横向滚动">
+      {/* 表格内容 */}
+    </section>
+    <TableOverlayScrollbars
+      targetRef={scrollRef}
+      horizontalLabel="横向滚动条目列表"
+      verticalLabel="纵向滚动条目列表"
+    />
+  </div>
+  <TableFooter summary={rangeSummary} pagination={pagination} />
+</div>
 ```
 
 替换点：条件字段 spec、双入口分工与重叠提示、列宽自适应测量、独立滚动视口高度预算、导出菜单与后端。

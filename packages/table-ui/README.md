@@ -40,9 +40,31 @@ import { IconProvider } from "table-kit-ui";
 </IconProvider>;
 ```
 
+### 滚动条与独立滚动视口
+
+- **轻量横向代理条**：`TableScrollbar` 放在 `TableFooter` 顶部 `scrollbar` 槽位，根据 `.table-scroll` 的横向溢出显隐并双向同步 `scrollLeft`。它只处理横向；宿主需隐藏原始 `.table-scroll` 的原生横向滚动条（例如给滚动容器加自定义类并设置 `scrollbar-width: none` 与 `::-webkit-scrollbar { display: none }`），避免出现两条横向滚动条。
+- **独立滚动视口**：需要表头吸顶、横向与右侧纵向滚动条常驻且不被吸底表尾/批量条遮挡时，使用 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构并挂载 `TableOverlayScrollbars`。组件提供 16px 横向/纵向槽、步进箭头、滑块拖动与无溢出满轨淡显，自动将横向槽挂到同卡片 `TableFooter` 的 `.table-footer-scrollbar` 槽位（无表尾时回退到滚动区下方一行），按表头/粘性列写入 inset，并将 `--table-scroll-max-height` 写入卡片；`.table-viewport-card .table-scroll` 会隐藏原生滚动条。
+- 两种模式互斥，不要同时挂载 `TableScrollbar` 与 `TableOverlayScrollbars`；卡片视图不要渲染表格滚动条槽位。滚动条槽与箭头 `tabIndex={-1}`，键盘滚动仍由带 `tabIndex={0}` 与可访问名称的 `.table-scroll` 承担。
+
+```tsx
+<div className="table-card table-viewport-card">
+  <div className="table-scroll-frame">
+    <section ref={scrollRef} className="table-scroll" tabIndex={0} aria-label="条目列表，可横向滚动">
+      <table className="data-table">...</table>
+    </section>
+    <TableOverlayScrollbars
+      targetRef={scrollRef}
+      horizontalLabel="横向滚动条目列表"
+      verticalLabel="纵向滚动条目列表"
+    />
+  </div>
+  <TableFooter footerRef={footerRef} summary={summary} pagination={pagination} />
+</div>
+```
+
 ### 主要导出
 
-- 表格：`ResizableColgroup`、`FillerHeaderCell`、`FillerBodyCell`、`ColumnResizer`、`TableFooter`、`TablePagination`、`TableOverlayScrollbars`
+- 表格：`ResizableColgroup`、`FillerHeaderCell`、`FillerBodyCell`、`ColumnResizer`、`TableFooter`、`TablePagination`、`TableScrollbar`、`TableOverlayScrollbars`
 - 批量与视图：`BulkActionBar`、`BulkActionTrigger`、`SelectionScopeMenu`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`CardDetailPanel`
 - 浮层与筛选：`AnchoredPopover`、`Dialog`、`FilterBottomSheet`、`FilterConditionsPanel`、`FilterConditionChips`、`ColumnFilterPopover`、`FilterGroupTabsPanel`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`DisplayPanel`
 - Hooks 与工具：`useTablePreferences`、`useBulkMode`、`useColumnAutoFit`、`useColumnOrderDrag`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`、`useStickyFooterHeight`

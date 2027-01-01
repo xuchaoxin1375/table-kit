@@ -1,5 +1,5 @@
 export const TABLE_SCROLL_MIN_VIEWPORT_HEIGHT = 180;
-/** 滚动条独立槽位（含 1px 细边与 6px 滑块）宽/高（px），与 styles.css 的 `.table-overlay-lane` 保持一致。 */
+/** 滚动条独立槽位（含 1px 细边与 6px 滑块）宽/高（px），与 `table-ui.css` 的 `.table-overlay-lane` 保持一致。 */
 export const TABLE_SCROLL_LANE = 16;
 export const TABLE_SCROLL_VIEWPORT_BOTTOM_GAP = 24;
 
@@ -49,7 +49,9 @@ export function computeTableScrollMaxHeight({
   }
   const belowCard = Number.isFinite(belowCardHeight) ? Math.max(0, belowCardHeight) : 0;
   const stickyDock = Number.isFinite(stickyDockHeight) ? Math.max(0, stickyDockHeight) : 0;
+  const gap =
+    Number.isFinite(bottomGap) && bottomGap >= 0 ? bottomGap : TABLE_SCROLL_VIEWPORT_BOTTOM_GAP;
   const available =
-    viewportHeight - topbarHeight - footerHeight - belowCard - stickyDock - bottomGap;
+    viewportHeight - topbarHeight - footerHeight - belowCard - stickyDock - gap;
   return Math.max(TABLE_SCROLL_MIN_VIEWPORT_HEIGHT, Math.floor(available));
 }

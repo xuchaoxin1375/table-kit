@@ -34,6 +34,7 @@ export interface DemoCapabilities {
   conditionFilter: boolean;
   groupColumnFilter: boolean;
   proxyScrollbar: boolean;
+  overlayScrollbars: boolean;
   cardView: boolean;
 }
 

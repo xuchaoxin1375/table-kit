@@ -11,6 +11,9 @@ export const DEFAULT_TOOLBAR_TIER_THRESHOLDS: ToolbarTierThresholds = {
   wide: 920,
 };
 
+export const TOOLBAR_MEDIUM_MIN_WIDTH = DEFAULT_TOOLBAR_TIER_THRESHOLDS.medium;
+export const TOOLBAR_WIDE_MIN_WIDTH = DEFAULT_TOOLBAR_TIER_THRESHOLDS.wide;
+
 export function resolveToolbarTier(
   width: number | null | undefined,
   thresholds: ToolbarTierThresholds = DEFAULT_TOOLBAR_TIER_THRESHOLDS,

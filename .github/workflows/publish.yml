@@ -39,10 +39,10 @@ jobs:
         run: pnpm pack:packages
 
       - name: Publish table-kit-core
-        run: npm publish dist-packages/table-kit-core-*.tgz --access public --provenance
+        run: npm publish ./dist-packages/table-kit-core-*.tgz --access public --provenance
 
       - name: Publish table-kit-ui
-        run: npm publish dist-packages/table-kit-ui-*.tgz --access public --provenance
+        run: npm publish ./dist-packages/table-kit-ui-*.tgz --access public --provenance
 
       - name: Publish table-kit-presets
-        run: npm publish dist-packages/table-kit-presets-*.tgz --access public --provenance
+        run: npm publish ./dist-packages/table-kit-presets-*.tgz --access public --provenance

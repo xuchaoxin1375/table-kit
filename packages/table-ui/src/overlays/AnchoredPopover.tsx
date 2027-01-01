@@ -36,6 +36,7 @@ export function AnchoredPopover({
   blockDismiss,
   role = "dialog",
   portal = false,
+  preferAbove = false,
   onKeyDown,
   onBlur,
   onFocus,
@@ -56,6 +57,8 @@ export function AnchoredPopover({
   role?: "dialog" | "menu" | "tooltip";
   /** 渲染到 body，避免被表格卡片或批量条容器的 overflow 裁剪。 */
   portal?: boolean;
+  /** 空间不足时优先在锚点上方展开，用于批量浮条等底部停靠菜单。 */
+  preferAbove?: boolean;
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   onBlur?: FocusEventHandler<HTMLDivElement>;
   onFocus?: FocusEventHandler<HTMLDivElement>;
@@ -92,6 +95,7 @@ export function AnchoredPopover({
     anchorRef,
     fallbackAnchorRef,
     maxWidth: activeMaxWidth,
+    preferAbove,
   });
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
@@ -133,15 +137,16 @@ export function AnchoredPopover({
     <div
       id={id}
       ref={panelRef}
-      className={className ? `popover-panel ${className}` : "popover-panel"}
+      className={className ? `popover-panel glass-panel ${className}` : "popover-panel glass-panel"}
       role={role}
       aria-label={labelledBy ? undefined : label}
       aria-labelledby={labelledBy}
+      tabIndex={-1}
       onKeyDown={onKeyDown}
       onBlur={onBlur}
       onFocus={onFocus}
     >
-      <span className="popover-arrow" aria-hidden="true" />
+      <span className="popover-arrow glass-panel-arrow" aria-hidden="true" />
       {children}
       {resize ? (
         <PopoverResizeHandle

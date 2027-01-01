@@ -29,6 +29,7 @@ export function useAnchoredPopover({
   margin = 12,
   narrowInset = 8,
   flipThreshold = 300,
+  preferAbove = false,
 }: {
   panelRef: RefObject<HTMLElement | null>;
   anchorRef?: AnchoredTarget;
@@ -38,6 +39,7 @@ export function useAnchoredPopover({
   margin?: number;
   narrowInset?: number;
   flipThreshold?: number;
+  preferAbove?: boolean;
 }) {
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -92,9 +94,14 @@ export function useAnchoredPopover({
         ? viewportHeight - (anchorRect.bottom + gap) - margin
         : viewportHeight - margin - minTop;
       const spaceAbove = anchorRect ? anchorRect.top - gap - minTop : 0;
-      const placeAbove = Boolean(
-        anchorRect && spaceBelow < flipThreshold && spaceAbove > spaceBelow,
-      );
+      const naturalHeight = panel.scrollHeight;
+      const fitsAbove = spaceAbove >= naturalHeight;
+      const fitsBelow = spaceBelow >= naturalHeight;
+      const placeAbove = anchorRect
+        ? preferAbove
+          ? fitsAbove || (!fitsBelow && spaceAbove > spaceBelow)
+          : spaceBelow < flipThreshold && spaceAbove > spaceBelow
+        : false;
       const available = Math.max(0, Math.floor(placeAbove ? spaceAbove : spaceBelow));
 
       panel.dataset.placement = placeAbove ? "above" : "below";
@@ -160,5 +167,6 @@ export function useAnchoredPopover({
     margin,
     narrowInset,
     flipThreshold,
+    preferAbove,
   ]);
 }

@@ -229,6 +229,7 @@ function BulkActionMenuPanel({
       label={label}
       role="menu"
       portal
+      preferAbove
       onDismiss={dismiss}
       onKeyDown={handleKeyDown}
       onBlur={(event) => {
@@ -376,7 +377,10 @@ export function BulkActionBar({
     const card = bar.closest<HTMLElement>(".table-card");
     const available = card
       ? Math.max(0, card.clientWidth - 16)
-      : Math.max(0, window.innerWidth - 24);
+      : Math.max(
+          0,
+          (document.querySelector<HTMLElement>(".main")?.clientWidth ?? window.innerWidth) - 24,
+        );
     const summaryWidth = summaryRef.current?.getBoundingClientRect().width ?? 0;
     const scopeWidth = scopeRef.current?.getBoundingClientRect().width ?? 0;
     const collapseWidth = collapseRef.current?.getBoundingClientRect().width ?? 0;
@@ -419,7 +423,10 @@ export function BulkActionBar({
     if (isNarrow) return;
     const bar = barRef.current;
     if (!bar) return;
-    const target = bar.closest<HTMLElement>(".table-card") ?? bar.parentElement;
+    const target =
+      bar.closest<HTMLElement>(".table-card") ??
+      document.querySelector<HTMLElement>(".main") ??
+      bar.parentElement;
     const observer =
       typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureOverflow);
     if (observer && target) observer.observe(target);
@@ -435,7 +442,7 @@ export function BulkActionBar({
       id={id}
       ref={barRef}
       tabIndex={-1}
-      className="bulk-bar"
+      className="bulk-bar glass-dock"
       role="toolbar"
       aria-label={ariaLabel}
       data-guide={isGuide ? "true" : undefined}

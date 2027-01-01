@@ -52,7 +52,7 @@ const preset = resolveTablePreset("action");
 ### 当前范围与边界
 
 - 已包含从 `skills-for-developer` 的 `table-workbench` 迁移的核心逻辑、UI 组件、样式、四档能力清单与示例宿主。
-- `domain-dashboard` 已通过本地 link 接入 `@table-kit/core` 与 `@table-kit/ui`：选择、批量模式、分页、列宽几何、筛选工具、工具栏分档、气泡定位等纯逻辑模块改为从核心包重导出，`TableParts` 与 `TableFooter` 改为从 UI 包重导出；其余 UI 原语待后续分批迁移。
+- `domain-dashboard` 已通过本地 link 接入 `@table-kit/core` 与 `@table-kit/ui`：选择、批量模式、分页、列宽几何、筛选工具、工具栏分档、气泡定位等纯逻辑模块改为从核心包重导出，`TableParts`、`ColumnResizer` 与 `TableFooter` 改为从 UI 包重导出；其余 UI 原语待后续分批迁移。
 - 示例宿主保留中性演示数据与档位切换，业务项目应只复用包原语或对应 recipe，不复制演示数据与页面外壳。
 - 包名与发布渠道尚未定稿；跨仓库消费先通过工作区或本地包路径验证，后续再决定公开 npm、私有 registry 或发布 tarball。
-- 页面级 recipes 与其余 UI 原语的跨项目迁移按设计文档分阶段推进。
+- 四档页面级组装说明与宿主接线边界见 [四档表格 recipes](recipes/README.md)；其余 UI 原语的跨项目迁移按设计文档分阶段推进。

@@ -158,7 +158,11 @@ export function ColumnResizer({
       aria-valuetext={`${Math.round(width)} 像素`}
       tabIndex={0}
       data-active={active || undefined}
-      title={`拖动调整${label}列宽；双击按当前页内容自适应；Enter 恢复默认；方向键 8px，Shift 32px，Home 最小，End 最大，Esc 取消拖动`}
+      title={
+        onAutoFit
+          ? `拖动调整${label}列宽；双击按当前页内容自适应；Enter 恢复默认；方向键 8px，Shift 32px，Home 最小，End 最大，Esc 取消拖动`
+          : `拖动调整${label}列宽；双击恢复默认；Enter 恢复默认；方向键 8px，Shift 32px，Home 最小，End 最大，Esc 取消拖动`
+      }
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => {
         event.preventDefault();

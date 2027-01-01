@@ -2,6 +2,8 @@
 
 面向 React 19 + TypeScript 项目的共享表格套件：提供表格原语、列宽与偏好、浮层与筛选、语义样式以及基础表 / 查找表 / 操作表 / 工作台表四档能力清单，可按版本复用在多个项目中。
 
+在线示例：[四档表格演示](https://xuchaoxin1375.github.io/table-kit/)，可切换基础表、查找表、操作表与工作台表。
+
 - 设计说明：[表格组件库与四档预设设计](docs/design/architecture.md)
 - 决策记录：[ADR-0001：表格套件分层与混合分发](docs/adr/0001-package-layers-and-distribution.md)
 - 四档模板：[recipes 使用说明](recipes/README.md)
@@ -13,7 +15,7 @@
 | `packages/table-core` | 纯 TypeScript 逻辑与类型：选择作用域、批量模式、分页、列宽几何、偏好迁移、筛选模型、工具栏分档、气泡定位、能力清单类型 |
 | `packages/table-ui` | 受控 React 组件与 CSS 自定义属性样式：表格原语、列宽把手、表尾分页、批量浮条、选择范围菜单、筛选面板、锚定气泡、右键菜单、显示选项、卡片视图 |
 | `packages/table-presets` | 基础表 / 查找表 / 操作表 / 工作台表四档能力清单与继承解析 |
-| `apps/workbench` | 可运行示例宿主，演示四档裁剪与组件接线 |
+| `apps/workbench` | 可运行示例宿主，演示四档裁剪与组件接线，并部署为在线示例 |
 | `recipes` | 四档页面级可复制组装模板与宿主接线说明 |
 
 ### 开始使用
@@ -63,8 +65,11 @@ const preset = resolveTablePreset("action");
 
 ### 示例与模板
 
+[![工作台表档位样张：显示选项、条件筛选、独立滚动视口与吸底表尾](https://raw.githubusercontent.com/xuchaoxin1375/table-kit/main/docs/assets/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/)
+
+- 在线示例：[四档表格演示](https://xuchaoxin1375.github.io/table-kit/)；源码位于 `apps/workbench`，推送 `main` 后由 GitHub Actions 构建并部署到 GitHub Pages。
 - 四档可复制模板位于 `recipes/shared/` 与 `recipes/{basic,lookup,action,workbench}/`，说明见 [四档表格 recipes](recipes/README.md)。
-- `apps/workbench` 是可运行示例宿主，演示四档裁剪与组件接线；业务项目应只复用包原语或对应 recipe，不复制演示数据与页面外壳。
+- 样张与更新方式见 [示例样张](docs/assets/README.md)；`apps/workbench` 演示四档裁剪与组件接线，业务项目只复用包原语或对应 recipe，不复制演示数据与页面外壳。
 
 ### 打包、发布与变更记录
 

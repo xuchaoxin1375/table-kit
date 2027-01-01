@@ -2,6 +2,8 @@
 
 面向 React 19 + TypeScript 的表格原语、浮层、筛选与语义样式包。
 
+在线示例：[四档表格演示](https://xuchaoxin1375.github.io/table-kit/)。
+
 ### 安装
 
 ```bash

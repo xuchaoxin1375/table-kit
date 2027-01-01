@@ -19,7 +19,7 @@ if (hasTableCapability("action", "bulkMode")) {
 }
 ```
 
-四档只描述默认能力，不提供大而全的总控组件；页面仍按需组合 `table-kit-ui` 原语或复制 `recipes/` 模板。能力清单、验收项与模板说明见 [table-kit 仓库](https://github.com/xuchaoxin1375/table-kit)。
+四档只描述默认能力，不提供大而全的总控组件；页面仍按需组合 `table-kit-ui` 原语或复制 `recipes/` 模板。能力清单、验收项与模板说明见 [table-kit 仓库](https://github.com/xuchaoxin1375/table-kit)，四档交互见 [在线示例](https://xuchaoxin1375.github.io/table-kit/)。
 
 ### 许可
 

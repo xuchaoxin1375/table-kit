@@ -22,7 +22,7 @@
 - 不建设覆盖按钮、表单、导航等所有控件的完整设计系统。
 - 不把表格交互重写到 Kumo、Base UI 或 Tailwind；样式以 CSS 自定义属性与既有类名契约为准。
 - 不把数据请求、统一资源定位符(URL)查询状态、权限、业务字段、导出后端、对象名词写进共享组件。
-- 不自建命令行界面(Command Line Interface, CLI)、文档站或私有 registry；先交付包与 recipe 目录，确有需要再补。
+- 不自建命令行界面(Command Line Interface, CLI)、文档站或私有 registry；先交付包与 recipe 目录，确有需要再补。`apps/workbench` 只作为静态示例宿主部署到 GitHub Pages，不扩展为文档站、组件 playground 或带后端的演示服务。
 
 ### 设计原则
 
@@ -54,8 +54,12 @@ flowchart LR
 | `packages/table-core` | 纯 TypeScript 逻辑与共享类型，零 React、零 CSS | 选择集合运算与作用域汇总、批量模式状态、分页、列宽几何、偏好迁移、筛选条件模型与选项工具、工具栏分档、气泡定位、能力清单类型 | DOM 操作、React hook、样式、业务字段 |
 | `packages/table-ui` | 受控 React 组件、必要 DOM hook 与样式 | 表格原语、列宽把手、表尾与分页、批量浮条与选择范围菜单、筛选面板与底部抽屉、锚定气泡、右键菜单、显示选项、卡片视图与详情面板、主题令牌与组件 CSS | 数据请求、路由与 URL 状态、权限、导出后端、示例数据 |
 | `packages/table-presets` | 四档能力清单、默认接线辅助与 recipe 元数据 | `TABLE_PRESETS`、能力解析函数、每档所需组件与验收项、可选默认组合 hook | 另一套组件实现、业务页面 |
-| `apps/workbench` | 可运行示例与文档宿主 | 演示数据、四档切换、组件用法与视觉回归样张 | 被业务项目直接复制的示例数据与档位开关 |
+| `apps/workbench` | 可运行示例与在线演示宿主 | 演示数据、四档切换、组件用法、视觉回归样张与 GitHub Pages 部署 | 被业务项目直接复制的示例数据与档位开关 |
 | `recipes/` | 页面级可复制组装模板 | `basic`、`lookup`、`action`、`workbench` 四份宿主接线模板，版本标记与替换点说明 | 自动覆盖项目已有文件、业务逻辑 |
+
+#### 示例部署
+
+`apps/workbench` 是纯静态演示宿主，不包含数据请求、认证或后端。`.github/workflows/deploy-demo.yml` 在 `main` 的示例或包源码变化时构建并部署到 GitHub Pages，入口为 [四档表格演示](https://xuchaoxin1375.github.io/table-kit/)；构建时按 `actions/configure-pages` 输出的 base 路径写入资源前缀。该流水线只发布演示页面，不发布 `recipes/`、设计文档或 npm 包。
 
 ### 包边界与公开接口
 

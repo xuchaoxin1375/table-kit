@@ -5,7 +5,11 @@ import { defineConfig } from "vite";
 const resolveFromWorkbench = (relativePath: string) =>
   fileURLToPath(new URL(relativePath, import.meta.url));
 
+const demoBase = process.env.TABLE_KIT_DEMO_BASE;
+const base = demoBase ? `${demoBase.replace(/\/+$/, "")}/` : "/";
+
 export default defineConfig({
+  base,
   plugins: [react()],
   resolve: {
     alias: [

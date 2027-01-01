@@ -2,6 +2,8 @@
 
 本目录记录四档预设的页面级组装方式与宿主接线边界。稳定原语来自 `table-kit-ui`，能力清单来自 `table-kit-presets`；业务数据、URL 状态、权限、导出与字段配置由宿主提供。
 
+在线示例：[四档表格演示](https://xuchaoxin1375.github.io/table-kit/)。
+
 可复制模板文件：
 
 | 模板 | 文件 | 说明 |
@@ -11,6 +13,15 @@
 | 查找表 | `recipes/lookup/table-page.tsx` | 基础表 + 搜索与单一筛选入口 |
 | 操作表 | `recipes/action/table-page.tsx` | 查找表 + 批量模式、选择范围、工具栏分档与视图切换 |
 | 工作台表 | `recipes/workbench/table-page.tsx` | 操作表 + 显示选项、条件层、双筛选与卡片详情面板 |
+
+四档样张（1280×900，浅色主题与默认分页；交互以在线示例为准）：
+
+| 档位 | 样张 |
+| --- | --- |
+| 基础表 | [![基础表：排序、列宽、分页与吸底表尾](../docs/assets/demo-basic.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 查找表 | [![查找表：搜索与列头值筛](../docs/assets/demo-lookup.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 操作表 | [![操作表：选择、批量条、粘性操作列与横向代理滚动条](../docs/assets/demo-action.png)](https://xuchaoxin1375.github.io/table-kit/) |
+| 工作台表 | [![工作台表：显示选项、条件层、独立滚动视口与筛选导出](../docs/assets/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/) |
 
 使用方式：
 

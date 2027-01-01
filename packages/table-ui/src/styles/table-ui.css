@@ -1,6 +1,5 @@
 /* ------------------------------------------------------------------
-   Domain Dashboard prototype — Cloudflare-inspired console
-   Design tokens and component rules live in /DESIGN.md
+   table-kit-ui — table primitives, overlays, filters and semantic tokens
    ------------------------------------------------------------------ */
 
 :where(:root) {

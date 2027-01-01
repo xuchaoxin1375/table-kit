@@ -174,5 +174,5 @@ const { capabilities } = resolveTablePreset("workbench");
 ### 验收与升级
 
 - 每档只验收已启用能力；基础表启用分页时同样验收吸底表尾，操作表与工作台表验收作用域、批量与筛选一致性。
-- 完整验收矩阵见 `skills-for-developer` 的 `admin-console-design` 表格参考与 `table-design` 精简规则。
+- 完整验收项见 `packages/table-presets` 的能力清单与 `packages/table-ui` 的组件测试。
 - recipe 顶部建议记录生成时的 `table-kit-*` 版本与来源提交；升级前阅读变更记录并对照替换点，避免直接覆盖项目业务代码。

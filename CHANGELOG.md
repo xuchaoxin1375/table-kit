@@ -1,5 +1,9 @@
 ## 变更记录
 
+### 0.3.1 — 2027-01-02
+
+- 通过 GitHub Actions Trusted Publishing 发布 0.3.1，验证 OIDC 发布流程与 provenance 生成；无功能变更。
+
 ### 0.3.0 — 2027-01-02
 
 - 发布包名统一为 `table-kit-core`、`table-kit-ui`、`table-kit-presets`，补充 MIT 许可、包级 README、仓库元数据与公开 npm 发布配置。

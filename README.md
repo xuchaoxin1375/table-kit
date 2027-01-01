@@ -44,13 +44,15 @@ const preset = resolveTablePreset("action");
 ```
 
 - `@table-kit/ui` 提供根入口以及 `table`、`overlays`、`filters`、`ui`、`hooks` 子路径导出，样式入口为 `@table-kit/ui/styles.css`。
-- `react` 与 `react-dom` 作为 peerDependencies，由宿主提供。
+- `react` 与 `react-dom` 作为 peerDependencies，由宿主提供；跨仓库本地 link 消费时在构建工具中配置 React dedupe，避免加载两份 React。
+- 图标默认使用包内静态图标；宿主可通过 `IconProvider` 注入自身图标系统，使所有套件组件改用宿主图标渲染。
 - 组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。
 - 样式使用语义 CSS 自定义属性与共享玻璃预设；宿主通过覆盖令牌映射到自身设计系统。
 
 ### 当前范围与边界
 
 - 已包含从 `skills-for-developer` 的 `table-workbench` 迁移的核心逻辑、UI 组件、样式、四档能力清单与示例宿主。
+- `domain-dashboard` 已通过本地 link 接入 `@table-kit/core` 与 `@table-kit/ui`：选择、批量模式、分页、列宽几何、筛选工具、工具栏分档、气泡定位等纯逻辑模块改为从核心包重导出，`TableParts` 与 `TableFooter` 改为从 UI 包重导出；其余 UI 原语待后续分批迁移。
 - 示例宿主保留中性演示数据与档位切换，业务项目应只复用包原语或对应 recipe，不复制演示数据与页面外壳。
 - 包名与发布渠道尚未定稿；跨仓库消费先通过工作区或本地包路径验证，后续再决定公开 npm、私有 registry 或发布 tarball。
-- 页面级 recipes、更多项目接入与 `domain-dashboard` 的正式迁移按设计文档分阶段推进。
+- 页面级 recipes 与其余 UI 原语的跨项目迁移按设计文档分阶段推进。

@@ -1,3 +1,5 @@
+import { createContext, type ReactNode, useContext } from "react";
+
 const PATHS = {
   dashboard:
     '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
@@ -80,15 +82,30 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({
-  name,
-  size = 16,
-  className,
-}: {
+export interface IconProps {
   name: IconName;
   size?: number;
   className?: string;
+}
+
+export type IconRenderer = (props: IconProps) => ReactNode;
+
+const IconRendererContext = createContext<IconRenderer | null>(null);
+
+/** 宿主图标适配器：注入后所有套件组件改用宿主图标系统渲染，默认使用包内静态图标。 */
+export function IconProvider({
+  renderIcon,
+  children,
+}: {
+  renderIcon: IconRenderer;
+  children: ReactNode;
 }) {
+  return <IconRendererContext.Provider value={renderIcon}>{children}</IconRendererContext.Provider>;
+}
+
+export function Icon({ name, size = 16, className }: IconProps) {
+  const renderIcon = useContext(IconRendererContext);
+  if (renderIcon) return <>{renderIcon({ name, size, className })}</>;
   return (
     <svg
       width={size}

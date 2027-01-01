@@ -22,6 +22,7 @@ describe("TableFooter", () => {
 
     expect(html).toContain("table-footer-structured");
     expect(html).toContain("table-footer-sticky");
+    expect(html).toContain('class="table-footer-scrollbar"');
     expect(html).toContain("test-scrollbar");
     expect(html).toContain("table-footer-summary");
     expect(html).toContain("每页");

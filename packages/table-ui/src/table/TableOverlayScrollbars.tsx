@@ -23,6 +23,7 @@ import {
 import {
   computeTableScrollMaxHeight,
   resolveBelowCardHeight,
+  routeTableViewportScroll,
   TABLE_SCROLL_LANE,
 } from "table-kit-core";
 
@@ -85,6 +86,8 @@ export function TableOverlayScrollbars({
   const metricsRef = useRef<Metrics>(EMPTY_METRICS);
   const dragRef = useRef<DragState | null>(null);
   const frameRef = useRef(0);
+  const viewportDockTopRef = useRef(56);
+  const stopInertiaRef = useRef<(() => void) | null>(null);
   const [overflow, setOverflow] = useState({ x: false, y: false });
   const [footerSlot, setFooterSlot] = useState<HTMLElement | null>(null);
 
@@ -220,6 +223,12 @@ export function TableOverlayScrollbars({
     const vOverflow = scrollHeight - clientHeight > 1;
     setOverflow({ x: hOverflow, y: vOverflow });
 
+    const topbarHeight =
+      Number.parseFloat(
+        window.getComputedStyle(document.documentElement).getPropertyValue("--topbar-h"),
+      ) || 56;
+    viewportDockTopRef.current = topbarHeight;
+
     if (card && !card.closest("dialog")) {
       const footer = card.querySelector<HTMLElement>(".table-footer");
       const bulk = card.querySelector<HTMLElement>(".bulk-bar");
@@ -260,10 +269,6 @@ export function TableOverlayScrollbars({
           }
         }
       }
-      const topbarHeight =
-        Number.parseFloat(
-          window.getComputedStyle(document.documentElement).getPropertyValue("--topbar-h"),
-        ) || 56;
       const maxHeight = computeTableScrollMaxHeight({
         viewportHeight: window.innerHeight,
         topbarHeight,
@@ -304,12 +309,176 @@ export function TableOverlayScrollbars({
         measureFrame = requestAnimationFrame(measure);
       };
 
+      const card = target.closest(".table-card");
+      const canRoute = !card?.closest("dialog");
+      const pageMetrics = () => {
+        const root = document.scrollingElement ?? document.documentElement;
+        return {
+          scrollY: window.scrollY,
+          maxScrollY: Math.max(0, root.scrollHeight - window.innerHeight),
+        };
+      };
+      const applyVerticalScroll = (deltaY: number) => {
+        const currentTarget = targetRef.current;
+        if (!currentTarget || !Number.isFinite(deltaY) || deltaY === 0) return false;
+        if (currentTarget.closest("dialog[open]")) return false;
+        const page = pageMetrics();
+        const route = routeTableViewportScroll({
+          deltaY,
+          pageScrollY: page.scrollY,
+          pageMaxScrollY: page.maxScrollY,
+          tableTop: currentTarget.getBoundingClientRect().top,
+          dockTop: viewportDockTopRef.current,
+          tableScrollTop: currentTarget.scrollTop,
+          tableMaxScrollTop: Math.max(
+            0,
+            currentTarget.scrollHeight - currentTarget.clientHeight,
+          ),
+        });
+        if (route.pageDeltaY !== 0) window.scrollBy(0, route.pageDeltaY);
+        if (route.tableDeltaY !== 0) currentTarget.scrollTop += route.tableDeltaY;
+        return (
+          Math.abs(route.pageDeltaY) > 0.01 || Math.abs(route.tableDeltaY) > 0.01
+        );
+      };
+
+      let touchState: {
+        identifier: number;
+        startX: number;
+        startY: number;
+        lastY: number;
+        lastTime: number;
+        axis: "x" | "y" | null;
+        velocity: number;
+      } | null = null;
+      let inertiaFrame = 0;
+      let inertiaVelocity = 0;
+      let inertiaTime = 0;
+      const stopInertia = () => {
+        if (inertiaFrame) {
+          cancelAnimationFrame(inertiaFrame);
+          inertiaFrame = 0;
+        }
+        inertiaVelocity = 0;
+      };
+      const stepInertia = (time: number) => {
+        inertiaFrame = 0;
+        if (Math.abs(inertiaVelocity) < 0.02) {
+          inertiaVelocity = 0;
+          return;
+        }
+        const elapsed = Math.min(32, Math.max(1, time - inertiaTime));
+        inertiaTime = time;
+        const moved = applyVerticalScroll(inertiaVelocity * elapsed);
+        if (!moved) {
+          inertiaVelocity = 0;
+          return;
+        }
+        inertiaVelocity *= Math.pow(0.93, elapsed / 16.67);
+        inertiaFrame = requestAnimationFrame(stepInertia);
+      };
+      const findTouch = (list: TouchList, identifier: number) => {
+        for (let index = 0; index < list.length; index += 1) {
+          const touch = list[index];
+          if (touch?.identifier === identifier) return touch;
+        }
+        return null;
+      };
+      const handleWheel = (event: WheelEvent) => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
+        if (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        if (Math.abs(event.deltaY) < 0.01) return;
+        const currentTarget = targetRef.current;
+        if (!currentTarget || currentTarget.closest("dialog[open]")) return;
+        stopInertia();
+        const unit =
+          event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+        event.preventDefault();
+        applyVerticalScroll(event.deltaY * unit);
+      };
+      const handleTouchStart = (event: TouchEvent) => {
+        stopInertia();
+        if (event.touches.length !== 1) {
+          touchState = null;
+          return;
+        }
+        const touch = event.touches[0];
+        if (!touch) return;
+        touchState = {
+          identifier: touch.identifier,
+          startX: touch.clientX,
+          startY: touch.clientY,
+          lastY: touch.clientY,
+          lastTime: performance.now(),
+          axis: null,
+          velocity: 0,
+        };
+      };
+      const handleTouchMove = (event: TouchEvent) => {
+        if (!touchState || event.touches.length !== 1) {
+          touchState = null;
+          return;
+        }
+        const currentTarget = targetRef.current;
+        if (!currentTarget || currentTarget.closest("dialog[open]")) return;
+        const touch = findTouch(event.touches, touchState.identifier);
+        if (!touch) return;
+        const dx = touch.clientX - touchState.startX;
+        const dy = touch.clientY - touchState.startY;
+        if (touchState.axis === null) {
+          const threshold = 4;
+          if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return;
+          if (Math.abs(dx) > Math.abs(dy)) {
+            touchState.axis = "x";
+            return;
+          }
+          touchState.axis = "y";
+        }
+        if (touchState.axis !== "y") return;
+        if (event.cancelable) event.preventDefault();
+        const now = performance.now();
+        const deltaY = touchState.lastY - touch.clientY;
+        const elapsed = Math.max(1, now - touchState.lastTime);
+        if (Math.abs(deltaY) > 0.01) {
+          applyVerticalScroll(deltaY);
+          const instantaneous = deltaY / elapsed;
+          touchState.velocity = touchState.velocity * 0.6 + instantaneous * 0.4;
+        } else {
+          touchState.velocity *= 0.8;
+        }
+        touchState.lastY = touch.clientY;
+        touchState.lastTime = now;
+      };
+      const handleTouchEnd = (event: TouchEvent) => {
+        const state = touchState;
+        touchState = null;
+        if (!state || state.axis !== "y" || event.touches.length > 0) return;
+        const idle = performance.now() - state.lastTime;
+        if (idle > 80 || Math.abs(state.velocity) < 0.05) return;
+        inertiaVelocity = Math.max(-2.5, Math.min(2.5, state.velocity));
+        inertiaTime = performance.now();
+        inertiaFrame = requestAnimationFrame(stepInertia);
+      };
+      const handleTouchCancel = () => {
+        touchState = null;
+        stopInertia();
+      };
+      if (canRoute) {
+        target.dataset.scrollChain = "page-first";
+        stopInertiaRef.current = stopInertia;
+        target.addEventListener("wheel", handleWheel, { passive: false });
+        target.addEventListener("touchstart", handleTouchStart, { passive: true });
+        target.addEventListener("touchmove", handleTouchMove, { passive: false });
+        target.addEventListener("touchend", handleTouchEnd, { passive: true });
+        target.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+        window.addEventListener("blur", stopInertia);
+      }
+
       measure();
       const observer = new ResizeObserver(scheduleMeasure);
       observer.observe(target);
       const table = target.querySelector("table");
       if (table) observer.observe(table);
-      const card = target.closest(".table-card");
       const footer = card?.querySelector(".table-footer");
       if (footer) observer.observe(footer);
       const dock = target.closest(".page")?.querySelector<HTMLElement>(".table-toolbar-dock");
@@ -339,6 +508,18 @@ export function TableOverlayScrollbars({
         target.removeEventListener("scroll", scheduleSync);
         window.removeEventListener("scroll", syncStickyChrome);
         window.removeEventListener("resize", scheduleMeasure);
+        if (canRoute) {
+          stopInertia();
+          touchState = null;
+          delete target.dataset.scrollChain;
+          target.removeEventListener("wheel", handleWheel);
+          target.removeEventListener("touchstart", handleTouchStart);
+          target.removeEventListener("touchmove", handleTouchMove);
+          target.removeEventListener("touchend", handleTouchEnd);
+          target.removeEventListener("touchcancel", handleTouchCancel);
+          window.removeEventListener("blur", stopInertia);
+          if (stopInertiaRef.current === stopInertia) stopInertiaRef.current = null;
+        }
       };
     };
 
@@ -359,6 +540,7 @@ export function TableOverlayScrollbars({
 
   function handleHorizontalPointerDown(event: ReactPointerEvent<HTMLElement>) {
     if (event.button !== 0) return;
+    stopInertiaRef.current?.();
     const target = targetRef.current;
     const track = hTrackRef.current;
     if (!target || !track) return;
@@ -399,6 +581,7 @@ export function TableOverlayScrollbars({
 
   function handleVerticalPointerDown(event: ReactPointerEvent<HTMLElement>) {
     if (event.button !== 0) return;
+    stopInertiaRef.current?.();
     const target = targetRef.current;
     const track = vTrackRef.current;
     if (!target || !track) return;
@@ -472,6 +655,7 @@ export function TableOverlayScrollbars({
   }
 
   function nudge(axis: "x" | "y", step: number) {
+    stopInertiaRef.current?.();
     const target = targetRef.current;
     if (!target) return;
     if (axis === "x") {

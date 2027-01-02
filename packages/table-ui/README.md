@@ -59,7 +59,7 @@ import { IconProvider } from "table-kit-ui";
 
 - **轻量横向代理条**：`TableScrollbar` 放在 `TableFooter` 顶部 `scrollbar` 槽位，根据 `.table-scroll` 的横向溢出显隐并双向同步 `scrollLeft`。它只处理横向；宿主需隐藏原始 `.table-scroll` 的原生横向滚动条（例如给滚动容器加自定义类并设置 `scrollbar-width: none` 与 `::-webkit-scrollbar { display: none }`），避免出现两条横向滚动条。
 - **独立滚动视口**：需要表头吸顶、横向与右侧纵向滚动条常驻且不被吸底表尾/批量条遮挡时，使用 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构并挂载 `TableOverlayScrollbars`。组件提供 16px 横向/纵向槽、步进箭头、滑块拖动与无溢出满轨淡显，自动将横向槽挂到同卡片 `TableFooter` 的 `.table-footer-scrollbar` 槽位（无表尾时回退到滚动区下方一行），按表头/粘性列写入 inset，并将 `--table-scroll-max-height` 写入卡片；`.table-viewport-card .table-scroll` 会隐藏原生滚动条。
-- **滚动衔接**：独立滚动视口 `.table-scroll` 的纵向使用 `overscroll-behavior-y: auto`，内部滚到顶或底后继续滑动会把剩余滚动交给外层页面；横向保持 `overscroll-behavior-x: contain`，不会带动页面横向滚动。
+- **滚动衔接**：独立滚动视口 `.table-scroll` 的纵向采用“表头未吸顶先滚页面”的归属规则（桌面滚轮与手机触摸一致）：表格滚动区顶边未到达 `--topbar-h` 吸顶线前，先把纵向滚动增量交给页面，让表格随页面上移并露出更多高度；顶边到达吸顶线后由表格内部滚动消费，内部滚到顶或底后剩余增量继续带动页面，向上滚动则先回滚表格内部、到顶后再带动页面回退。触摸纵向滚动由组件接管并保留惯性（`touch-action: pan-x pinch-zoom`），横向触摸/滚轮与 `overscroll-behavior-x: contain` 保持原生表格内滚动。
 - **轨道显示开关**：两个组件均支持 `showTrack?: boolean`（默认 `true`）。`showTrack={false}` 时隐藏轨道底色、边框与两端步进箭头，仅保留滑块；`TableScrollbar` 保留原生滑块与占位高度，`TableOverlayScrollbars` 保留 16px 槽位与拖动/点击交互，避免布局跳动。
 - 两种模式互斥，不要同时挂载 `TableScrollbar` 与 `TableOverlayScrollbars`；卡片视图不要渲染表格滚动条槽位。滚动条槽与箭头 `tabIndex={-1}`，键盘滚动仍由带 `tabIndex={0}` 与可访问名称的 `.table-scroll` 承担。
 

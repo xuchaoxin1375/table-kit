@@ -52,7 +52,7 @@
   justify-content: space-between;
   gap: 12px;
   max-width: 1440px;
-  min-height: var(--topbar-h);
+  min-height: calc(var(--topbar-h) - 1px);
   margin: 0 auto;
 }
 

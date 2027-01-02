@@ -186,7 +186,7 @@ const bubble = useRowActionBubble({
 - 组合原语：操作表原语 + `DisplayPanel`、`useColumnOrderDrag`、`useColumnAutoFit`、`FilterConditionsPanel`、`FilterConditionChips`、`FilterGroupTabsPanel`、`FilterExportMenu`、`TableOverlayScrollbars`、`TableFooter` 顶部滚动条槽位（`TableScrollbar` 用于未启用独立视口时的横向代理条）。
 - 宿主接线：显示列/列顺序/列宽偏好、列头拖拽与显示选项共享同一 `columnOrder`、条件层草稿/应用与 chips 同步、双入口 AND 与同字段重叠说明、导出计数与筛选结果回调、独立滚动视口与吸底表尾避让。
 - 约束：条件层与列头值筛共用 URL/查询状态；筛选导出与动作作用域一致；列宽自适应禁用原因由宿主传入。
-- 滚动条：启用 `overlayScrollbars` 时使用 `TableOverlayScrollbars` 与 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构，横向槽自动挂入 `TableFooter` 槽位、纵向槽占右侧独立列；不要同时挂载 `TableScrollbar`。基础、查找与操作档使用表尾 `TableScrollbar` 轻量横向代理，并由宿主隐藏原生横向滚动条；两者均支持 `showTrack={false}` 隐藏轨道底色、边框与两端箭头，仅保留滑块。
+- 滚动条：启用 `overlayScrollbars` 时使用 `TableOverlayScrollbars` 与 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构，横向槽自动挂入 `TableFooter` 槽位、纵向槽占右侧独立列；纵向滚动在表头到达 `--topbar-h` 吸顶线前先带动页面、吸顶后滚动表格内部，内部到顶/底后继续带动页面；不要同时挂载 `TableScrollbar`。基础、查找与操作档使用表尾 `TableScrollbar` 轻量横向代理，并由宿主隐藏原生横向滚动条；两者均支持 `showTrack={false}` 隐藏轨道底色、边框与两端箭头，仅保留滑块。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";

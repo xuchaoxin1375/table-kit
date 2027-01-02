@@ -4622,6 +4622,11 @@ body:has(.table-viewport-card) .toast-region {
   overscroll-behavior-y: auto;
 }
 
+/* 独立滚动视口启用“表头未吸顶先滚页面”：纵向由组件接管触摸滚动，横向与缩放仍交给浏览器。 */
+.table-viewport-card .table-scroll-frame > .table-scroll[data-scroll-chain="page-first"] {
+  touch-action: pan-x pinch-zoom;
+}
+
 .table-viewport-card .table-scroll-frame > .table-scroll::-webkit-scrollbar {
   display: none;
 }

@@ -1,6 +1,6 @@
 ## 变更记录
 
-### 未发布
+### 0.3.2 — 2027-01-02
 
 - `table-presets`：基础档起包含 `proxyScrollbar`，基础、查找与操作档默认挂载表尾 `TableScrollbar` 横向代理；工作台档继续使用 `TableOverlayScrollbars` 独立滚动视口。
 - `table-ui`：`TableScrollbar` 与 `TableOverlayScrollbars` 新增 `showTrack`（默认 `true`）；关闭后隐藏轨道底色、边框与步进箭头，仅保留滑块，独立视口保留 16px 槽位占位。

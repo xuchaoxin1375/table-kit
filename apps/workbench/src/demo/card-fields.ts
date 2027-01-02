@@ -2,7 +2,6 @@ import {
   DEMO_STATUS_LABELS,
   type DemoColumnKey,
   type DemoItem,
-  type DemoOptionalColumnKey,
   getDemoColumnOptionLabel,
 } from "./demo-data.js";
 
@@ -61,13 +60,13 @@ export function buildDemoCardFields(
 /** 简洁模式的详情面板：展示摘要之外的可见字段，顺序跟随列偏好。 */
 export function compactCardDetailKeys(
   columnOrder: readonly DemoColumnKey[],
-  optionalVisible: Readonly<Record<DemoOptionalColumnKey, boolean>>,
+  visibleColumns: Readonly<Record<DemoColumnKey, boolean>>,
 ): DemoCardFieldKey[] {
   const summaryKeys = new Set<string>(DEMO_CARD_SUMMARY_KEYS);
   const keys: DemoCardFieldKey[] = [];
   for (const key of columnOrder) {
     if (key === "name" || summaryKeys.has(key)) continue;
-    if (key === "notes" && !optionalVisible.notes) continue;
+    if (!visibleColumns[key]) continue;
     keys.push(key);
   }
   return keys;

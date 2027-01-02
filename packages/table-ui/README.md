@@ -25,6 +25,12 @@ import "table-kit-ui/styles.css";
 
 - 样式入口：`table-kit-ui/styles.css`，包含组件样式、玻璃预设与无 `backdrop-filter`、减少透明、高对比回退。
 - 共享毛玻璃预设默认应用于弹层、右键菜单、筛选导出/帮助菜单与批量条；在 `html` 或根容器设置 `data-table-kit-glass="off"` 可统一回退实色与实色阴影，弹层箭头同步回退。
+- `SplitButton` 的下拉菜单打开后 portal 到 `body`，按触发按钮视口坐标 `fixed` 定位并自动上下翻转与水平夹取，使用共享毛玻璃预设、玻璃箭头与入场/退出过渡，不被祖先毛玻璃层叠上下文或下方表格遮挡。默认仅悬停尾部箭头按钮 150ms 后自动展开（`hoverOpen={false}` 可关闭），移入菜单保持展开，离开触发区与菜单 180ms 后收起；点击或键盘展开会固定菜单，悬停展开不抢焦点，触屏不触发悬停。
+- 同类菜单式下拉可复用共享 `useHoverOpenMenu` hook：提供触发区/菜单的 `pointerEnter`/`pointerLeave`、`menuFocus`、`promoteHoverToPinned`、`markPinned`、`reset` 与 `isHoverOpen`，支持自定义延迟与 `canOpen`/`canClose` 校验；筛选、显示选项等表单面板默认不启用悬停自动打开。
+- 锚定气泡按 `data-placement`（`below`/`above`/`right`/`left`）设置箭头位置、`transform-origin` 与入场偏移；侧向气泡（如 `RowActionBubble`）从指向触发元素的箭头一侧展开。
+- 二级菜单宽度：`AnchoredPopover` 与 `useAnchoredPopover` 支持 `widthMode`（默认 `fixed`，`content` 为内容自适应）与 `minWidth`；`content` 用 `fit-content` 随内容收缩/增长并夹在最小/最大宽度与视口内，按布局宽度测量避免入场缩放影响摆位。`BulkActionMenu`、`SelectionScopeMenu`、`ToolbarMoreSheet`、`RowActionBubble`、`ActionLimitButton` 气泡与 `SplitButton` 下拉默认按内容自适应；`BulkActionMenu` 摘要允许在动作项决定的宽度内换行。`DisplayPanel` 使用内容夹取宽度并保持三页签宽度稳定：显示列以单一列表为每一列提供显示开关并显示已显示计数（宿主将全部列列入 `optionalColumns` 即可全部可隐藏，未列入或标记 `required` 的列保持勾选并禁用）；底栏为左侧恢复组与右侧主按钮“完成”，操作说明以气泡形式从信息按钮展开，支持 `Esc`、关闭按钮与逐层外部点击关闭。
+- 按需选择列：用 `shouldShowInlineSelection({ mode, batchActive })` 判断是否在首列挂载 `SelectionReveal`（表头用 `kind="page"`、行用 `kind="row"`），批量态再用 `shouldShowSelectionColumn({ mode, batchActive })` 渲染 44px `.col-check`。`SelectionReveal` 不占列宽；共享样式在精确指针悬停行/表头、键盘聚焦或选中时显示复选框，并只将当前行（或表头）第一列内容局部右移，列宽与其他行不变；`prefers-reduced-motion` 下动画降级。宿主在 `.table-card` 设置 `data-selection-column={mode}`：`reserved` 常驻保留 44px 列并始终显示表头/行复选框（禁用项保持降透明度），`on-demand` 使用首列内联 `SelectionReveal`。
+- 名称悬停气泡：`useRowActionBubble` 统一处理悬停 150ms 打开、移入/移出缓冲 180ms、失焦 160ms、键盘聚焦与 Arrow 键入口、触屏点按、右键菜单互斥、动作选择后回焦与可见行变化收起；返回 `triggerProps`、`bubbleNode`、`isOpen` 与 `close`。触发按钮使用 `.row-action-bubble-trigger` 共享样式（按内容宽度收缩，气泡锚在名称内容右缘而不是整格宽度），气泡渲染复用 `RowActionBubble` 与动作项模板。
 - 默认令牌定义在零优先级的 `:where(:root)`，宿主可以在自己的样式中覆盖 `--c-*`、`--glass-*` 等语义变量。
 - 深色令牌默认通过 `:where(:root[data-theme="dark"])` 提供；在 `<html>` 上设置 `data-theme="dark"` 即可启用，也可以自行映射宿主主题令牌。
 - 包内样式包含少量基础排版与表格类名契约；宿主只需引入一次，不要复制组件样式。
@@ -69,10 +75,10 @@ import { IconProvider } from "table-kit-ui";
 
 ### 主要导出
 
-- 表格：`ResizableColgroup`、`FillerHeaderCell`、`FillerBodyCell`、`ColumnResizer`、`TableFooter`、`TablePagination`、`TableScrollbar`、`TableOverlayScrollbars`
+- 表格：`ResizableColgroup`、`FillerHeaderCell`、`FillerBodyCell`、`ColumnResizer`、`TableFooter`、`TablePagination`、`TableScrollbar`、`TableOverlayScrollbars`、`SelectionReveal`
 - 批量与视图：`BulkActionBar`、`BulkActionTrigger`、`SelectionScopeMenu`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`CardDetailPanel`
 - 浮层与筛选：`AnchoredPopover`、`Dialog`、`FilterBottomSheet`、`FilterConditionsPanel`、`FilterConditionChips`、`ColumnFilterPopover`、`FilterGroupTabsPanel`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`DisplayPanel`
-- Hooks 与工具：`useTablePreferences`、`useBulkMode`、`useColumnAutoFit`、`useColumnOrderDrag`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`、`useStickyFooterHeight`
+- Hooks 与工具：`useTablePreferences`、`useBulkMode`、`useColumnAutoFit`、`useColumnOrderDrag`、`useHoverOpenMenu`、`useRowActionBubble`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`、`useStickyFooterHeight`
 
 组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。完整用法、四档能力清单与可复制模板见 [table-kit 仓库](https://github.com/xuchaoxin1375/table-kit)。
 

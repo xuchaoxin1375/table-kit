@@ -10,6 +10,16 @@ import { DEMO_COLUMNS, DEMO_ITEMS, type DemoColumnKey } from "../src/demo/demo-d
 const item = DEMO_ITEMS[0]!;
 const defaultOrder = DEMO_COLUMNS.map((column) => column.key);
 
+function visibleColumns(
+  overrides: Partial<Record<DemoColumnKey, boolean>> = {},
+): Record<DemoColumnKey, boolean> {
+  const base = Object.fromEntries(defaultOrder.map((key) => [key, true])) as Record<
+    DemoColumnKey,
+    boolean
+  >;
+  return { ...base, ...overrides };
+}
+
 describe("demo card fields", () => {
   it("keeps detailed mode in a fixed full-field order", () => {
     const fields = buildDemoCardFields(item, DEMO_CARD_DETAILED_KEYS);
@@ -30,11 +40,17 @@ describe("demo card fields", () => {
   });
 
   it("derives compact detail keys from visible column preferences", () => {
-    expect(compactCardDetailKeys(defaultOrder, { notes: true })).toEqual(["updatedAt", "notes"]);
-    expect(compactCardDetailKeys(defaultOrder, { notes: false })).toEqual(["updatedAt"]);
+    const allVisible = visibleColumns();
+    expect(compactCardDetailKeys(defaultOrder, allVisible)).toEqual(["updatedAt", "notes"]);
+    expect(compactCardDetailKeys(defaultOrder, visibleColumns({ notes: false }))).toEqual([
+      "updatedAt",
+    ]);
+    expect(compactCardDetailKeys(defaultOrder, visibleColumns({ updatedAt: false }))).toEqual([
+      "notes",
+    ]);
   });
 
-  it("follows column order for compact detail keys and ignores unknown summary keys", () => {
+  it("follows column order for compact detail keys and ignores hidden or summary keys", () => {
     const reordered: DemoColumnKey[] = [
       "notes",
       "name",
@@ -44,6 +60,9 @@ describe("demo card fields", () => {
       "region",
       "priority",
     ];
-    expect(compactCardDetailKeys(reordered, { notes: true })).toEqual(["notes", "updatedAt"]);
+    expect(compactCardDetailKeys(reordered, visibleColumns())).toEqual(["notes", "updatedAt"]);
+    expect(
+      compactCardDetailKeys(reordered, visibleColumns({ notes: false, updatedAt: false })),
+    ).toEqual([]);
   });
 });

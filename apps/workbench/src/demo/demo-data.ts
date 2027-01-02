@@ -11,7 +11,7 @@ export type DemoColumnKey =
   | "region"
   | "updatedAt"
   | "notes";
-export type DemoOptionalColumnKey = "notes";
+export type DemoOptionalColumnKey = DemoColumnKey;
 export type DemoTier = "basic" | "lookup" | "operations" | "workbench";
 export type DemoDataState = "ready" | "loading" | "error" | "empty";
 
@@ -32,7 +32,6 @@ export interface DemoColumnConfig {
   width: number;
   min: number;
   max: number;
-  required: boolean;
   sortKey?: string;
 }
 
@@ -47,16 +46,24 @@ export interface DemoColumnOptionValue {
 }
 
 export const DEMO_COLUMNS: readonly DemoColumnConfig[] = [
-  { key: "name", label: "名称", width: 220, min: 160, max: 360, required: true, sortKey: "name" },
-  { key: "provider", label: "服务商", width: 160, min: 120, max: 300, required: true, sortKey: "provider" },
-  { key: "status", label: "状态", width: 200, min: 188, max: 300, required: true, sortKey: "status" },
-  { key: "priority", label: "优先级", width: 112, min: 96, max: 220, required: true, sortKey: "priority" },
-  { key: "region", label: "区域", width: 128, min: 104, max: 260, required: true, sortKey: "region" },
-  { key: "updatedAt", label: "更新时间", width: 172, min: 150, max: 300, required: true, sortKey: "updatedAt" },
-  { key: "notes", label: "备注", width: 240, min: 160, max: 420, required: false },
+  { key: "name", label: "名称", width: 220, min: 160, max: 360, sortKey: "name" },
+  { key: "provider", label: "服务商", width: 160, min: 120, max: 300, sortKey: "provider" },
+  { key: "status", label: "状态", width: 200, min: 188, max: 300, sortKey: "status" },
+  { key: "priority", label: "优先级", width: 112, min: 96, max: 220, sortKey: "priority" },
+  { key: "region", label: "区域", width: 128, min: 104, max: 260, sortKey: "region" },
+  { key: "updatedAt", label: "更新时间", width: 172, min: 150, max: 300, sortKey: "updatedAt" },
+  { key: "notes", label: "备注", width: 240, min: 160, max: 420 },
 ] as const;
 
-export const DEMO_OPTIONAL_COLUMNS: readonly DemoOptionalColumnKey[] = ["notes"];
+export const DEMO_OPTIONAL_COLUMNS: readonly DemoOptionalColumnKey[] = [
+  "name",
+  "provider",
+  "status",
+  "priority",
+  "region",
+  "updatedAt",
+  "notes",
+];
 
 export const DEMO_FILTER_KEYS: readonly DemoFilterKey[] = ["provider", "status", "region"];
 

@@ -31,7 +31,7 @@ import {
   summarizeSelection,
   toggleSelectionIds,
 } from "table-kit-core";
-import type { TablePrefsOptions } from "table-kit-core";
+import type { SelectionColumnMode, TablePrefsOptions } from "table-kit-core";
 import { useTablePreferences } from "table-kit-ui";
 import { useBulkMode } from "table-kit-ui";
 import { useCardDisplayMode } from "table-kit-ui";
@@ -124,7 +124,6 @@ const DEMO_PREFS_OPTIONS: TablePrefsOptions<DemoColumnConfig, DemoOptionalColumn
   storageKey: "table-workbench.demo-table-prefs.v1",
   columns: DEMO_COLUMNS,
   optionalColumns: DEMO_OPTIONAL_COLUMNS,
-  defaultVisible: { notes: true },
 };
 
 const EMPTY_CONDITION_STATE = DEMO_EMPTY_CONDITION_STATE as FilterConditionState<DemoConditionField>;
@@ -262,7 +261,9 @@ export function App() {
   const [statusHelpOpen, setStatusHelpOpen] = useState(false);
   const [sort, setSort] = useState<DemoSort>(DEFAULT_SORT);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(25);
+  const [selectionColumnMode, setSelectionColumnMode] =
+    useState<SelectionColumnMode>("on-demand");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreItemId, setMoreItemId] = useState<string | null>(null);
@@ -823,7 +824,7 @@ export function App() {
   }
 
   function contextMenuItems(item: DemoItem): RowContextMenuEntry[] {
-    return [
+    const entries: RowContextMenuEntry[] = [
       {
         kind: "item",
         id: "open",
@@ -858,6 +859,22 @@ export function App() {
         onSelect: () => showToast("归档"),
       },
     ];
+    if (capabilities.selection) {
+      const selected = selectedIds.has(item.id);
+      entries.push({
+        kind: "item",
+        id: "select",
+        label: selected ? "取消勾选此条目" : "勾选此条目",
+        icon: selected ? "checkSquare" : "square",
+        onSelect: () => toggleRowSelected(item),
+      });
+    }
+    return entries;
+  }
+
+  function rowActionBubbleItems(item: DemoItem): RowContextMenuEntry[] {
+    // 气泡提示行与动作列表之间已有唯一分组线，不再把右键菜单的独立分隔项带入气泡。
+    return contextMenuItems(item).filter((entry) => entry.kind !== "separator");
   }
 
   const activeTier = TIER_INFO.find((item) => item.key === tier) ?? TIER_INFO[TIER_INFO.length - 1]!;
@@ -1076,6 +1093,8 @@ export function App() {
       activeFilterField={activeColumnFilter}
       filterValueCounts={filterValueCounts}
       capabilities={capabilities}
+      batchActive={bulkMode.batchActive}
+      selectionColumnMode={selectionColumnMode}
       sort={sort}
       contextTargetId={contextMenu?.item.id ?? null}
       dataState={dataState}
@@ -1100,6 +1119,7 @@ export function App() {
       dragLiveMessage={capabilities.columnOrder ? drag.liveMessage : ""}
       scrollRef={scrollRef}
       tableRef={tableRef}
+      rowActionItems={rowActionBubbleItems}
     />
   );
 
@@ -1169,6 +1189,26 @@ export function App() {
           >
             <Icon name="eye" size={14} /> 滚动条轨道：{showScrollbarTrack ? "显示" : "隐藏"}
           </button>
+          {capabilities.selection ? (
+            <button
+              className="btn btn-secondary btn-sm"
+              type="button"
+              aria-pressed={selectionColumnMode === "reserved"}
+              title={
+                selectionColumnMode === "on-demand"
+                  ? "当前按需显示选择列：默认不占 44px 空列，悬停行/表头时首列内容局部右移并临时显示复选框，进入批量操作后出现正式选择列；点击切换为常驻保留"
+                  : "当前常驻保留 44px 选择列：表头与行复选框始终显示；点击切换为按需显示"
+              }
+              onClick={() =>
+                setSelectionColumnMode((mode) =>
+                  mode === "on-demand" ? "reserved" : "on-demand",
+                )
+              }
+            >
+              <Icon name="checkSquare" size={14} /> 选择列：
+              {selectionColumnMode === "on-demand" ? "按需" : "常驻"}
+            </button>
+          ) : null}
           <label className="demo-state-select">
             <span>数据状态</span>
             <select
@@ -1193,7 +1233,7 @@ export function App() {
       {hasToolbarContent ? (
         <section
           ref={toolbarRef}
-          className={`demo-toolbar-card${glassEnabled ? " glass-panel" : ""}`}
+          className="demo-toolbar-card"
           aria-label="表格工具栏"
         >
           {capabilities.search ? (
@@ -1451,6 +1491,7 @@ export function App() {
           data-bulk-mode={
             capabilities.selection ? (bulkMode.batchActive ? "true" : "false") : undefined
           }
+          data-selection-column={capabilities.selection ? selectionColumnMode : undefined}
         >
           {cardView ? (
             <DemoCards
@@ -1532,7 +1573,7 @@ export function App() {
             }
             pageSize={{
               value: pageSize,
-              options: [5, 10, 20],
+              options: [5, 10, 20, 25],
               onChange: (next) => {
                 setPageSize(next);
                 setPage(1);

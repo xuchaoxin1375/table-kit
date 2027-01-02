@@ -3,11 +3,22 @@ import type {
   MouseEvent as ReactMouseEvent,
   RefObject,
 } from "react";
-import { tableMinWidth } from "table-kit-core";
-import { ColumnResizer } from "table-kit-ui";
-import { FillerBodyCell, FillerHeaderCell, ResizableColgroup } from "table-kit-ui";
-import type { ColumnHeaderDragProps } from "table-kit-ui";
-import { Icon } from "table-kit-ui";
+import {
+  type SelectionColumnMode,
+  shouldShowInlineSelection,
+  shouldShowSelectionColumn,
+  tableMinWidth,
+} from "table-kit-core";
+import type { ColumnHeaderDragProps, RowContextMenuEntry } from "table-kit-ui";
+import {
+  ColumnResizer,
+  FillerBodyCell,
+  FillerHeaderCell,
+  Icon,
+  ResizableColgroup,
+  SelectionReveal,
+  useRowActionBubble,
+} from "table-kit-ui";
 import {
   DEMO_STATUS_LABELS,
   type DemoColumnConfig,
@@ -46,6 +57,10 @@ export interface DemoTableProps {
   activeFilterField: DemoFilterKey | null;
   filterValueCounts: Partial<Record<DemoFilterKey, number>>;
   capabilities: DemoCapabilities;
+  /** 是否处于批量态（引导浮条打开或已有选中项）。 */
+  batchActive?: boolean;
+  /** 选择列显隐策略：默认 on-demand（批量态渲染选择列，默认态首列悬停局部右移），reserved 保留常驻占位。 */
+  selectionColumnMode?: SelectionColumnMode;
   sort: DemoSort;
   contextTargetId: string | null;
   dataState: DemoDataState;
@@ -70,6 +85,8 @@ export interface DemoTableProps {
   dragLiveMessage: string;
   scrollRef: RefObject<HTMLElement | null>;
   tableRef?: RefObject<HTMLTableElement | null>;
+  rowActionItems?: (item: DemoItem) => RowContextMenuEntry[];
+  rowActionHint?: string;
 }
 
 function renderCell(item: DemoItem, key: DemoColumnKey) {
@@ -121,6 +138,8 @@ export function DemoTable({
   activeFilterField,
   filterValueCounts,
   capabilities,
+  batchActive = false,
+  selectionColumnMode = "on-demand",
   sort,
   contextTargetId,
   dataState,
@@ -145,15 +164,34 @@ export function DemoTable({
   dragLiveMessage,
   scrollRef,
   tableRef,
+  rowActionItems,
+  rowActionHint = "点击编辑条目，选择快捷操作",
 }: DemoTableProps) {
-  const leadingWidth = capabilities.selection ? 44 : 0;
+  const showSelectionColumn =
+    capabilities.selection &&
+    shouldShowSelectionColumn({ mode: selectionColumnMode, batchActive });
+  const showInlineSelection =
+    capabilities.selection &&
+    shouldShowInlineSelection({ mode: selectionColumnMode, batchActive });
+  const leadingWidth = showSelectionColumn ? 44 : 0;
   const trailingWidth = capabilities.rowActions ? 76 : 0;
   const totalColumns =
-    columns.length + (capabilities.selection ? 1 : 0) + 1 + (capabilities.rowActions ? 1 : 0);
+    columns.length + (showSelectionColumn ? 1 : 0) + 1 + (capabilities.rowActions ? 1 : 0);
   const pageSelectableIds = rows.map((item) => item.id);
   const allPageSelected =
     pageSelectableIds.length > 0 && pageSelectableIds.every((id) => selectedIds.has(id));
   const somePageSelected = pageSelectableIds.some((id) => selectedIds.has(id));
+  const bubbleEnabled = capabilities.rowActions && Boolean(rowActionItems);
+  const actionBubble = useRowActionBubble<DemoItem>({
+    enabled: bubbleEnabled,
+    items: rowActionItems ?? (() => []),
+    getKey: (item) => item.id,
+    getLabel: (item) => item.name,
+    hint: rowActionHint,
+    visibleKeys: pageSelectableIds,
+    contextTargetKey: contextTargetId,
+    onRowClick,
+  });
 
   return (
     <section
@@ -175,12 +213,12 @@ export function DemoTable({
         <ResizableColgroup
           columns={columns}
           widths={widths}
-          leadingWidth={capabilities.selection ? 44 : undefined}
+          leadingWidth={showSelectionColumn ? 44 : undefined}
           trailingWidth={capabilities.rowActions ? 76 : undefined}
         />
         <thead>
           <tr>
-            {capabilities.selection ? (
+            {showSelectionColumn ? (
               <th scope="col" className="col-check">
                 <input
                   className="page-check"
@@ -205,6 +243,67 @@ export function DemoTable({
               const filterKey = isDemoFilterKey(column.key) ? column.key : null;
               const filterCount = filterKey ? (filterValueCounts[filterKey] ?? 0) : 0;
               const dragProps = capabilities.columnOrder ? getHeaderProps(column.key) : {};
+              const headerContent = (
+                <div className="th-head">
+                  {sortable ? (
+                    <button
+                      className="th-sort"
+                      type="button"
+                      title={column.label}
+                      aria-label={`按${column.label}${nextOrder === "asc" ? "升序" : "降序"}排序`}
+                      onClick={() => onSort(column.key)}
+                    >
+                      <span className="th-sort-label">{column.label}</span>
+                      <span className={`sort-icon${activeSort ? " active" : ""}`}>
+                        <Icon
+                          name={activeSort && sort.order === "asc" ? "chevronUp" : "chevronDown"}
+                          size={13}
+                        />
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="th-label" title={column.label}>
+                      {column.label}
+                    </span>
+                  )}
+                  {column.key === "status" && capabilities.sorting ? (
+                    <button
+                      className="th-info"
+                      type="button"
+                      aria-label="查看状态判断标准"
+                      title="查看状态判断标准"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onOpenStatusHelp();
+                      }}
+                    >
+                      <Icon name="info" size={14} />
+                    </button>
+                  ) : null}
+                  {filterable && filterKey ? (
+                    <button
+                      ref={(element) => onFilterButtonRef(filterKey, element)}
+                      className="th-filter"
+                      type="button"
+                      aria-label={
+                        filterCount > 0
+                          ? `筛选${column.label}，已选 ${filterCount} 项`
+                          : `筛选${column.label}`
+                      }
+                      aria-haspopup="dialog"
+                      aria-expanded={activeFilterField === filterKey}
+                      aria-pressed={filterCount > 0}
+                      title={filterCount > 0 ? `筛选${column.label}（已选 ${filterCount} 项）` : `筛选${column.label}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onToggleFilter(filterKey);
+                      }}
+                    >
+                      <Icon name="filter" size={14} />
+                    </button>
+                  ) : null}
+                </div>
+              );
               return (
                 <th
                   key={column.key}
@@ -215,65 +314,22 @@ export function DemoTable({
                   {...dragProps}
                   data-column-key={column.key}
                 >
-                  <div className="th-head">
-                    {sortable ? (
-                      <button
-                        className="th-sort"
-                        type="button"
-                        title={column.label}
-                        aria-label={`按${column.label}${nextOrder === "asc" ? "升序" : "降序"}排序`}
-                        onClick={() => onSort(column.key)}
-                      >
-                        <span className="th-sort-label">{column.label}</span>
-                        <span className={`sort-icon${activeSort ? " active" : ""}`}>
-                          <Icon
-                            name={activeSort && sort.order === "asc" ? "chevronUp" : "chevronDown"}
-                            size={13}
-                          />
-                        </span>
-                      </button>
-                    ) : (
-                      <span className="th-label" title={column.label}>
-                        {column.label}
-                      </span>
-                    )}
-                    {column.key === "status" && capabilities.sorting ? (
-                      <button
-                        className="th-info"
-                        type="button"
-                        aria-label="查看状态判断标准"
-                        title="查看状态判断标准"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onOpenStatusHelp();
-                        }}
-                      >
-                        <Icon name="info" size={14} />
-                      </button>
-                    ) : null}
-                    {filterable && filterKey ? (
-                      <button
-                        ref={(element) => onFilterButtonRef(filterKey, element)}
-                        className="th-filter"
-                        type="button"
-                        aria-label={
-                          filterCount > 0
-                            ? `筛选${column.label}，已选 ${filterCount} 项`
-                            : `筛选${column.label}`
-                        }
-                        aria-haspopup="dialog"
-                        aria-expanded={activeFilterField === filterKey}
-                        aria-pressed={filterCount > 0}
-                        title={filterCount > 0 ? `筛选${column.label}（已选 ${filterCount} 项）` : `筛选${column.label}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onToggleFilter(filterKey);
-                        }}
-                      >
-                        <Icon name="filter" size={14} />
-                      </button>
-                    ) : null}
-                  </div>
+                  {showInlineSelection && index === 0 ? (
+                    <SelectionReveal
+                      kind="page"
+                      checked={allPageSelected}
+                      indeterminate={somePageSelected && !allPageSelected}
+                      disabled={rows.length === 0}
+                      label={
+                        allPageSelected ? "取消选择当前页全部条目" : "选择当前页全部条目"
+                      }
+                      onChange={onTogglePageSelection}
+                    >
+                      {headerContent}
+                    </SelectionReveal>
+                  ) : (
+                    headerContent
+                  )}
                   <ColumnResizer
                     label={column.label}
                     width={widths[column.key]}
@@ -331,7 +387,8 @@ export function DemoTable({
           ) : (
             rows.map((item) => {
               const selected = selectedIds.has(item.id);
-              const contextTarget = contextTargetId === item.id;
+              const bubbleOpen = actionBubble.isOpen(item);
+              const contextTarget = contextTargetId === item.id || bubbleOpen;
               return (
                 <tr
                   key={item.id}
@@ -339,10 +396,19 @@ export function DemoTable({
                     selected ? "is-selected " : ""
                   }${contextTarget ? "is-context-target" : ""}`.trim()}
                   tabIndex={capabilities.rowMenu ? 0 : undefined}
-                  onContextMenu={(event) => onRowContextMenu(event, item)}
-                  onKeyDown={(event) => onRowKeyDown(event, item)}
+                  onContextMenu={(event) => {
+                    actionBubble.close(false);
+                    onRowContextMenu(event, item);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+                      actionBubble.close(false);
+                    }
+                    onRowKeyDown(event, item);
+                  }}
                   onClick={(event) => {
                     if (!capabilities.rowActions) return;
+                    actionBubble.close(false);
                     if (
                       (event.target as HTMLElement).closest(
                         "button, a, input, select, textarea, label, summary",
@@ -354,7 +420,7 @@ export function DemoTable({
                     onRowClick(item);
                   }}
                 >
-                  {capabilities.selection ? (
+                  {showSelectionColumn ? (
                     <td className="col-check">
                       <input
                         className="row-check"
@@ -365,11 +431,36 @@ export function DemoTable({
                       />
                     </td>
                   ) : null}
-                  {columns.map((column) => (
-                    <td key={column.key} title={column.key === "name" ? item.name : undefined}>
-                      {renderCell(item, column.key)}
-                    </td>
-                  ))}
+                  {columns.map((column, columnIndex) => {
+                    const cellContent =
+                      column.key === "name" && bubbleEnabled ? (
+                        <button
+                          className="demo-name-trigger row-action-bubble-trigger"
+                          type="button"
+                          {...actionBubble.triggerProps(item)}
+                        >
+                          {renderCell(item, column.key)}
+                        </button>
+                      ) : (
+                        renderCell(item, column.key)
+                      );
+                    return (
+                      <td key={column.key} title={column.key === "name" ? item.name : undefined}>
+                        {showInlineSelection && columnIndex === 0 ? (
+                          <SelectionReveal
+                            kind="row"
+                            checked={selected}
+                            label={`选择 ${item.name}`}
+                            onChange={() => onToggleRowSelected(item)}
+                          >
+                            {cellContent}
+                          </SelectionReveal>
+                        ) : (
+                          cellContent
+                        )}
+                      </td>
+                    );
+                  })}
                   <FillerBodyCell />
                   {capabilities.rowActions ? (
                     <td className="col-actions">
@@ -381,6 +472,7 @@ export function DemoTable({
                           title="编辑条目"
                           onClick={(event) => {
                             event.stopPropagation();
+                            actionBubble.close(false);
                             onEditRow(item);
                           }}
                         >
@@ -395,6 +487,7 @@ export function DemoTable({
           )}
         </tbody>
       </table>
+      {actionBubble.bubbleNode}
     </section>
   );
 }

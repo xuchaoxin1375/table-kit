@@ -2,6 +2,7 @@ export * from "./popover-width.js";
 export * from "./use-bulk-mode.js";
 export * from "./use-card-display-mode.js";
 export * from "./use-column-widths.js";
+export * from "./use-hover-open-menu.js";
 export * from "./use-media-query.js";
 export * from "./use-sticky-footer-height.js";
 export * from "./use-table-preferences.js";

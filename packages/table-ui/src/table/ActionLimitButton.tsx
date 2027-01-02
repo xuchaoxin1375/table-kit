@@ -99,6 +99,7 @@ export function ActionLimitButton({
           id={hintId}
           anchorRef={anchorRef}
           maxWidth={320}
+          widthMode="content"
           className="action-limit-popover"
           label={limitReason}
           role="tooltip"

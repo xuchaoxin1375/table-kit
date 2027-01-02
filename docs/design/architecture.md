@@ -66,13 +66,13 @@ flowchart LR
 #### table-core
 
 - 只导出纯函数、常量与类型，保持既有算法语义稳定。
-- 包含模块：`selection.ts`、`bulk-mode.ts`、`pagination.ts`、`table-geometry.ts`、`table-preferences.ts`、`filter-condition-model.ts`、`filter-conditions.ts`、`filter-option-utils.ts`、`filter-selection.ts`、`filter-export.ts`、`filter-values.ts`、`toolbar-tier.ts`、`toolbar-overflow.ts`、`popover-position.ts`、`context-menu.ts`。
+- 包含模块：`selection.ts`、`selection-column.ts`、`bulk-mode.ts`、`pagination.ts`、`table-geometry.ts`、`table-preferences.ts`、`filter-condition-model.ts`、`filter-conditions.ts`、`filter-option-utils.ts`、`filter-selection.ts`、`filter-export.ts`、`filter-values.ts`、`toolbar-tier.ts`、`toolbar-overflow.ts`、`popover-position.ts`、`context-menu.ts`。
 - 不把业务专属的筛选配置、URL 参数解析、逗号分隔值(Comma-Separated Values, CSV)列定义或持久化键带入核心包；存储键、导出前缀与对象名词由宿主传入。
 
 #### table-ui
 
 - 组件以受控 props、回调和插槽为主；复合组件优先于单个“全功能表格”组件。
-- 包含原语：`TableParts`、`ColumnResizer`、`column-fit`/`useColumnAutoFit`、`TableFooter`、`TablePagination`、`TableScrollbar`、`TableOverlayScrollbars`、`AnchoredPopover` 与 `useAnchoredPopover`、`RowContextMenu`、`RowActionBubble`、`BulkActionBar`、`SelectionScopeMenu`、`DisplayPanel`、`ToolbarMoreSheet`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`CardDetailPanel`、`FilterConditionsPanel`、`FilterConditionChips`、`FilterBottomSheet`、`FilterGroupTabsPanel`、`ColumnFilterPopover` 及相关子组件。
+- 包含原语：`TableParts`、`ColumnResizer`、`column-fit`/`useColumnAutoFit`、`TableFooter`、`TablePagination`、`TableScrollbar`、`TableOverlayScrollbars`、`SelectionReveal`、`AnchoredPopover` 与 `useAnchoredPopover`、`SplitButton` 与 `useHoverOpenMenu`、`RowContextMenu`、`RowActionBubble` 与 `useRowActionBubble`、`BulkActionBar`、`SelectionScopeMenu`、`DisplayPanel`、`ToolbarMoreSheet`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`CardDetailPanel`、`FilterConditionsPanel`、`FilterConditionChips`、`FilterBottomSheet`、`FilterGroupTabsPanel`、`ColumnFilterPopover` 及相关子组件。
 - 图标通过适配器或注入组件提供，默认适配器只作示例，不强制宿主使用同一图标库。
 - 需要宿主决定的文案、对象名词、禁用原因、宽度范围、存储键与回调全部显式传入，不读全局业务 store。
 - 包以 ECMAScript 模块(ECMAScript Modules, ESM)与子路径导出为主，按能力分组导出，例如 `table-kit-ui/table`、`table-kit-ui/overlays`、`table-kit-ui/filters`、`table-kit-ui/ui`、`table-kit-ui/hooks`、`table-kit-ui/styles.css`。
@@ -84,6 +84,11 @@ flowchart LR
 - 类名与 DOM 契约保持稳定；新增组件使用明确的包内前缀，现有类名冲突通过只引入一套表格样式与 CSS 级联层控制。
 - 样式随包提供单一入口，包含组件样式、玻璃预设与无 `backdrop-filter`、减少透明、高对比回退；宿主不得再复制一份组件 CSS。
 - 共享毛玻璃预设（`.glass-panel`、`.glass-dock`、`.glass-panel-arrow`）默认作用于弹层、右键菜单、筛选导出/帮助菜单与批量条；预设层叠放在组件基础样式之后，避免被实色背景、边框与阴影覆盖。宿主在 `html` 或根容器设置 `data-table-kit-glass="off"` 可统一回退实色与实色阴影。
+- `SplitButton` 下拉菜单打开后 portal 到 `body`，按触发按钮视口坐标 `fixed` 定位并自动上下翻转与水平夹取，挂共享毛玻璃预设、玻璃箭头与入场/退出过渡，避免位于毛玻璃容器内时被下方表格遮挡。默认仅悬停尾部箭头按钮约 150ms 后自动展开（`hoverOpen={false}` 可关闭），移入菜单保持展开、离开触发区与菜单约 180ms 后收起；悬停展开不抢焦点，点击/键盘/菜单聚焦会转为固定展开，触屏不触发悬停。`useHoverOpenMenu` 抽离同套悬停延迟、展开来源与互斥清理逻辑，供同类菜单式下拉按需启用；筛选与显示选项等表单面板不默认悬停自动打开。
+- 锚定气泡按 `data-placement` 设置箭头位置、`transform-origin` 与入场偏移；`right`/`left` 侧向气泡从指向触发元素的箭头一侧展开，避免生长原点落在面板中心。`AnchoredPopover`/`useAnchoredPopover` 的 `widthMode="content"` 以 `fit-content` 加 `minWidth`/`maxWidth` 夹取；测量前先移出旧定位且读取布局宽度而非缩放后的视觉矩形，避免入场 `scale` 动画或临时滚动条影响摆位；内容尺寸变化由面板 `ResizeObserver` 重新测量。批量操作菜单、选择范围菜单、工具栏“更多”、名称操作气泡、`SplitButton` 下拉与操作说明气泡统一采用内容自适应宽度，不再固定拉到 360/320/244px；`BulkActionMenu` 摘要通过 `contain: inline-size` 与可换行排版，让宽度由动作项决定。
+- `DisplayPanel` 内部保持三页签契约：显示列以单一列表为每一列提供说明性复选框并显示已显示计数，不再拆分固定列/可选列分组；宿主标记为 `required` 或未列入 `optionalColumns` 的列保持勾选并禁用，工作台示例把全部列列为可选项；列顺序每行带序号、固定/已隐藏徽标与带边框的上下移动按钮；列宽把范围与当前宽度分层并复用 `.btn` 操作；底栏左侧为当前页签恢复与“恢复全部默认”，右侧为主按钮“完成”，空间不足以单行展示时整体换行。操作说明不再内联撑高面板，而是从信息按钮展开的共享锚定气泡（标题、当前页签徽标、关闭按钮与可滚动正文），`Esc`/外部点击按气泡、面板逐层关闭并返回焦点。
+- `useRowActionBubble` 统一托管名称悬停/聚焦气泡的交互：精确指针悬停 150ms 打开、移出/移入气泡保留 180ms 缓冲、失焦保留 160ms，键盘聚焦（`:focus-visible`）立即打开，`ArrowUp`/`ArrowDown` 进入首末动作，触屏点按切换并聚焦首动作，右键菜单打开时互斥收起，选择动作或 `Esc`/`Tab` 后回焦触发按钮且不因回焦重开；自动过滤动作中的分隔项，只保留提示行下唯一分组线。`RowActionBubble` 继续作为共享气泡呈现，`.row-action-bubble-trigger` 提供触发器重置、焦点环与按内容宽度收缩（`width: fit-content; max-width: 100%`），使侧向气泡锚定在名称内容右缘而非单元格右缘，箭头紧贴名称后展开。
+- 选择列显隐策略由 `shouldShowSelectionColumn({ mode, batchActive })` 与 `shouldShowInlineSelection({ mode, batchActive })` 统一裁决：宿主在 `.table-card` 标注 `data-selection-column={mode}`。`reserved` 始终渲染 44px `.col-check` 并保留占位，非批量态也常驻显示表头/行复选框（禁用项保持降透明度），避免空列占位；`on-demand` 仅在批量态激活时渲染选择列，默认态不保留空白列并渲染首列内联 `SelectionReveal`，挂载时同步省略 `ResizableColgroup` 的 `leadingWidth` 与 `tableMinWidth` 的 44px 预算。`.selection-reveal*` 共享样式不占列宽：精确指针悬停行/表头、键盘聚焦或选中时显示内联复选框，并仅将当前行（或表头）第一列内容局部右移（默认 26px，可由 `--selection-reveal-shift` 覆盖），列宽与其他行保持不动；`prefers-reduced-motion` 下随全局规则降级。
 - 滚动条：基础档起通过 `proxyScrollbar` 在表尾挂载 `TableScrollbar` 轻量横向代理，`workbench` 追加 `overlayScrollbars` 独立双轴视口；两者均支持 `showTrack`（默认 `true`），关闭时隐藏轨道底色、边框与步进箭头、仅保留滑块，独立视口保留 16px 槽位占位以避免布局跳动。
 - 宿主页面自定义样式只允许做布局与业务令牌映射，不重写表格原语外观。
 

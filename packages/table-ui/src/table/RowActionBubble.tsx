@@ -102,6 +102,8 @@ export function RowActionBubble({
       id={id}
       anchorRef={anchorRef}
       maxWidth={ROW_ACTION_BUBBLE_WIDTH}
+      widthMode="content"
+      minWidth={208}
       className="row-action-bubble"
       label={`${targetLabel} 操作`}
       role="menu"

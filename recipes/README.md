@@ -108,19 +108,53 @@ const { capabilities } = resolveTablePreset("lookup");
 适用任务：需要批量变更、导出或审核的列表；典型场景为批量变更与审核、值班处理队列、按筛选导出。
 
 - 在查找表上增加 `selection`、`bulkMode`、`bulkSelectionScope`、`rowActions`、`export`、`toolbarTiers`、`viewMode`、`cardDisplayMode`、`cardDetailPanel`、`rowContextMenu`。
-- 组合原语：查找表原语 + `BulkActionTrigger`、`BulkActionBar`、`ActionLimitButton`、`SelectionScopeTrigger`、`SelectionScopeMenu`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`CardDetailPanel`，以及 `useBulkMode`、`useTablePreferences`、`useStickyFooterHeight`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`。
-- 宿主接线：选择集合与筛选内/外汇总、作用域动作、批量动作与确认、部分失败重试、卡片视图等价入口、表格卡片 `data-bulk-mode` 与 `--sticky-footer-height`。
-- 约束：桌面批量条优先单行展示全部动作，放不下时收进浮条内“更多”菜单；窄屏保持紧凑摘要与 44px“操作”按钮；选择范围与收起保持可见。
+- 组合原语：查找表原语 + `BulkActionTrigger`、`BulkActionBar`、`ActionLimitButton`、`SelectionScopeTrigger`、`SelectionScopeMenu`、`SelectionReveal`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`CardDetailPanel`，以及 `useBulkMode`、`useRowActionBubble`、`useTablePreferences`、`useStickyFooterHeight`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`。
+- 宿主接线：选择集合与筛选内/外汇总、作用域动作、批量动作与确认、部分失败重试、卡片视图等价入口、表格卡片 `data-bulk-mode` 与 `--sticky-footer-height`；名称列通过 `useRowActionBubble` 在悬停/聚焦时弹出右侧纵向 `RowActionBubble`，动作与右键菜单同源并支持键盘/触屏入口，触发按钮使用 `.row-action-bubble-trigger`（按内容宽度收缩，气泡箭头紧贴名称右缘）。
+- 选择列配置：通过 `shouldShowSelectionColumn({ mode, batchActive })` 决定是否渲染 44px `.col-check`，通过 `shouldShowInlineSelection({ mode, batchActive })` 决定是否在首列挂载 `SelectionReveal`；在 `.table-card` 设置 `data-selection-column={mode}`。`on-demand`（示例默认）仅批量态显示选择列、默认态不保留空白列，悬停行/表头或聚焦时显示首列内联复选框并局部右移当前行首列内容；`reserved` 始终保留占位并常驻显示表头/行复选框。渲染/省略选择列时同步调整 `leadingWidth`、`tableMinWidth` 与表头/表体 `col-check` 单元格。
+- 约束：桌面批量条优先单行展示全部动作，放不下时收进浮条内“更多”菜单；窄屏保持紧凑摘要与 44px“操作”按钮；选择范围与收起保持可见；悬停气泡只作辅助入口，不替代点击、键盘与触屏路径。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";
-import { summarizeSelection } from "table-kit-core";
-import { BulkActionBar, BulkActionTrigger, SelectionScopeMenu, SelectionScopeTrigger } from "table-kit-ui";
+import { shouldShowInlineSelection, shouldShowSelectionColumn, summarizeSelection } from "table-kit-core";
+import {
+  BulkActionBar,
+  BulkActionTrigger,
+  SelectionReveal,
+  SelectionScopeMenu,
+  SelectionScopeTrigger,
+  useRowActionBubble,
+} from "table-kit-ui";
 
 const { capabilities } = resolveTablePreset("action");
 const summary = summarizeSelection(selectedIds, filteredIds);
+const selectionColumnMode = "on-demand"; // 或 "reserved" 常驻显示复选框
+const showColumn = shouldShowSelectionColumn({ mode: selectionColumnMode, batchActive });
+const showInline = shouldShowInlineSelection({ mode: selectionColumnMode, batchActive });
+const bubble = useRowActionBubble({
+  items: rowActions,
+  getKey: (row) => row.id,
+  getLabel: (row) => row.name,
+  hint: "点击打开详情，选择快捷操作",
+  visibleKeys: rows.map((row) => row.id),
+  onRowClick: openDetail,
+});
 
-<div className="table-card" data-bulk-mode={bulkMode.batchActive ? "true" : "false"}>
+{/* 名称列触发器；showInline 时把首列内容包进 SelectionReveal，批量态则渲染正式 .col-check 列 */}
+<button className="row-action-bubble-trigger" type="button" {...bubble.triggerProps(row)}>
+  {row.name}
+</button>
+{showInline && columnIndex === 0 ? (
+  <SelectionReveal kind="row" checked={selected} label={`选择 ${row.name}`} onChange={() => toggleRow(row)}>
+    {cell}
+  </SelectionReveal>
+) : cell}
+{bubble.bubbleNode}
+
+<div
+  className="table-card"
+  data-bulk-mode={bulkMode.batchActive ? "true" : "false"}
+  data-selection-column={selectionColumnMode}
+>
   <BulkActionTrigger
     expanded={bulkMode.batchActive}
     onClick={() => bulkMode.open("inline")}

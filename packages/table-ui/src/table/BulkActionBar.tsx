@@ -225,6 +225,8 @@ function BulkActionMenuPanel({
       id={id}
       anchorRef={anchorRef}
       maxWidth={BULK_ACTION_MENU_WIDTH}
+      widthMode="content"
+      minWidth={240}
       className="selection-scope-panel bulk-action-menu"
       label={label}
       role="menu"

@@ -109,7 +109,8 @@ function ToolbarMoreActions({
 
 /**
  * 共享的工具栏“更多操作”：触发按钮常驻工具栏单行。
- * - 桌面 >800px 使用共享 `AnchoredPopover` 锚定气泡（portal 到 body、宽 360px），复用
+ * - 桌面 >800px 使用共享 `AnchoredPopover` 锚定气泡（portal 到 body，宽度按内容自适应并夹在
+ *   280–360px），复用
  *   `.popover-panel` 的视口/抽屉边界夹取与点外/Esc 关闭；鼠标悬停约 120ms 展开、
  *   移出按钮与气泡约 200ms 收起，点击切换；点击/键盘打开时焦点进入面板，Esc/关闭/
  *   选择动作后回焦“更多”按钮。
@@ -418,6 +419,8 @@ export function ToolbarMoreSheet({
       id={panelId}
       anchorRef={activeTriggerRef}
       maxWidth={TOOLBAR_MORE_PANEL_WIDTH}
+      widthMode="content"
+      minWidth={280}
       className="toolbar-more-panel"
       label={title}
       labelledBy={titleId}

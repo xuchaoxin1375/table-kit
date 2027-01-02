@@ -62,6 +62,9 @@ const preset = resolveTablePreset("action");
 - 样式使用语义 CSS 自定义属性与共享玻璃预设；宿主通过覆盖令牌映射到自身设计系统。
 - 条件筛选原语 `FilterConditionsPanel`、`FilterConditionChips` 及其核心模型支持自定义操作符联合类型（默认 10 种操作符，宿主可仅使用 `contains`/`equals`/`startsWith`/`endsWith` 等子集），并提供 `describeValueHint` 与 `summarizeCondition` 回调承载宿主字段语义。
 - 滚动条：基础、查找与操作档在表尾顶部使用 `TableScrollbar` 轻量横向代理条（宿主需隐藏原生横向滚动条），工作台档使用 `TableOverlayScrollbars` 配合 `.table-card.table-viewport-card`、`.table-scroll-frame` 与 `.table-scroll` 提供横向与右侧纵向常驻滚动条，包含步进箭头、无溢出满轨淡显、表尾/批量条避让与视口高度预算。两者都支持 `showTrack={false}` 隐藏轨道底色、边框与箭头（独立视口保留 16px 槽位占位，仅保留滑块）。两种模式互斥，不要同时挂载，卡片视图不挂载表格滚动条。
+- 选择列与名称气泡：`shouldShowInlineSelection` + `SelectionReveal` 支持按需选择列——默认态不占 44px 空列，悬停行/表头或键盘聚焦时显示首列内联复选框并局部右移当前行首列内容，批量态切换为正式 `.col-check` 列；宿主在 `.table-card` 标注 `data-selection-column="reserved"` 时常驻保留 44px 列并始终显示表头/行复选框。`useRowActionBubble` + `RowActionBubble` 封装名称悬停/聚焦快捷操作气泡的延迟、键盘/触屏入口、右键菜单互斥与回焦，触发器按内容宽度收缩，气泡箭头紧贴名称右缘。
+- 下拉菜单：`SplitButton` 的尾部箭头默认在悬停约 150ms 后自动展开菜单（移入菜单保持、离开约 180ms 收起），带箭头旋转与菜单入场/退出过渡，点击/键盘展开仍会固定菜单；`useHoverOpenMenu` 可复用于其他同类菜单式下拉。
+- 二级菜单宽度：`AnchoredPopover` 与 `useAnchoredPopover` 支持 `widthMode="content"` 与 `minWidth`，按内容自然宽度收缩并夹在最大宽度与视口边界内；批量操作“更多”菜单、选择范围菜单、工具栏“更多”、名称操作气泡、`SplitButton` 下拉与操作说明气泡均按内容自适应，长摘要或长标签到达上限后再换行。`DisplayPanel` 的显示列以单一列表为每一列提供显示开关并显示已显示计数，不再拆分固定列/可选列分组（工作台示例全部列均可隐藏；宿主标记为固定或未列入可选列的列保持勾选并禁用）；列顺序以序号与固定/隐藏徽标配合带边框移动按钮，列宽分层展示范围与当前宽度，底栏为左侧恢复组与右侧完成按钮，操作说明通过信息按钮的气泡展开。
 
 ### 示例与模板
 

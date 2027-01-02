@@ -17,7 +17,7 @@ import {
   savePopoverWidth,
 } from "../lib/popover-width.js";
 import { PopoverResizeHandle } from "./PopoverResizeHandle.js";
-import { useAnchoredPopover } from "./useAnchoredPopover.js";
+import { useAnchoredPopover, type AnchoredPopoverWidthMode } from "./useAnchoredPopover.js";
 
 type AnchoredTarget = { readonly current: HTMLElement | null };
 
@@ -29,6 +29,8 @@ export function AnchoredPopover({
   anchorRef,
   fallbackAnchorRef,
   maxWidth,
+  widthMode = "fixed",
+  minWidth,
   resize,
   className,
   label,
@@ -51,6 +53,9 @@ export function AnchoredPopover({
   anchorRef?: AnchoredTarget;
   fallbackAnchorRef?: AnchoredTarget;
   maxWidth: number;
+  /** 默认固定宽度；`content` 按内容自然宽度收缩并夹在 `minWidth` 与 `maxWidth` 之间。 */
+  widthMode?: AnchoredPopoverWidthMode;
+  minWidth?: number;
   resize?: PopoverWidthConfig;
   className?: string;
   label: string;
@@ -101,6 +106,8 @@ export function AnchoredPopover({
     anchorRef,
     fallbackAnchorRef,
     maxWidth: activeMaxWidth,
+    widthMode,
+    minWidth,
     preferAbove,
     sidePlacement,
   });

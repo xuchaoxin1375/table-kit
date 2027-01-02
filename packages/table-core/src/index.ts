@@ -11,6 +11,7 @@ export * from "./filter-values.js";
 export * from "./pagination.js";
 export * from "./popover-position.js";
 export * from "./selection.js";
+export * from "./selection-column.js";
 export * from "./table-geometry.js";
 export * from "./table-preferences.js";
 export * from "./toolbar-overflow.js";

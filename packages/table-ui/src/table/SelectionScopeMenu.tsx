@@ -253,6 +253,8 @@ function SelectionScopePanel({
       id={id}
       anchorRef={anchorRef}
       maxWidth={320}
+      widthMode="content"
+      minWidth={240}
       className="selection-scope-panel"
       label="选择范围"
       role="menu"

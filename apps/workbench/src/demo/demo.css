@@ -137,18 +137,7 @@
   gap: 10px;
   max-width: 1440px;
   margin: 0 auto 8px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-}
-
-.demo-toolbar-card:not(.glass-panel) {
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  box-shadow: var(--elev-1);
-}
-
-.demo-toolbar-card.glass-panel {
-  box-shadow: var(--elev-1);
+  padding: 0;
 }
 
 .demo-search-field {
@@ -281,6 +270,12 @@
   flex-direction: column;
   gap: 1px;
   min-width: 0;
+}
+
+.demo-name-trigger:hover .demo-name {
+  color: var(--c-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .demo-name {

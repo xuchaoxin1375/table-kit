@@ -7,6 +7,12 @@ import {
 type AnchoredTarget = { readonly current: HTMLElement | null };
 
 /**
+ * `fixed`：宽度取 `maxWidth` 与可用空间夹取后的固定值；
+ * `content`：按内容自然宽度收缩，并夹在 `minWidth`、`maxWidth` 与可用空间之间。
+ */
+export type AnchoredPopoverWidthMode = "fixed" | "content";
+
+/**
  * 推开式抽屉打开时，气泡右缘停在抽屉左侧，保持“主内容与抽屉并列”的空间关系。
  * 抽屉的平移进场动画不影响其布局宽度，因此按视口右缘与抽屉宽度计算边界。
  */
@@ -29,6 +35,8 @@ export function useAnchoredPopover({
   anchorRef,
   fallbackAnchorRef,
   maxWidth,
+  widthMode = "fixed",
+  minWidth = 0,
   gap = 12,
   margin = 12,
   narrowInset = 8,
@@ -40,6 +48,8 @@ export function useAnchoredPopover({
   anchorRef?: AnchoredTarget;
   fallbackAnchorRef?: AnchoredTarget;
   maxWidth: number;
+  widthMode?: AnchoredPopoverWidthMode;
+  minWidth?: number;
   gap?: number;
   margin?: number;
   narrowInset?: number;
@@ -62,6 +72,29 @@ export function useAnchoredPopover({
         : null;
     let frame = 0;
     let refreshFrame = 0;
+    const contentMode = widthMode === "content";
+    const minimumContentWidth = Math.max(0, minWidth);
+
+    /**
+     * 内容自适应模式：以 `width: fit-content` 让面板随内容收缩/增长，仅用内联
+     * `min-width`/`max-width` 夹取；读取实际渲染宽度供水平摆位与箭头定位。
+     */
+    const sizeContentPanel = (availableWidth: number) => {
+      const maxWidthPx = Math.max(0, Math.floor(availableWidth));
+      const minWidthPx = Math.min(maxWidthPx, Math.ceil(minimumContentWidth));
+      // 测量前先脱离旧定位，避免视口外旧坐标造成滚动条或可用宽度变化影响自然宽度。
+      panel.style.position = container ? "absolute" : "fixed";
+      panel.style.top = "0px";
+      panel.style.left = "0px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+      panel.style.width = "fit-content";
+      panel.style.minWidth = minWidthPx > 0 ? `${minWidthPx}px` : "0px";
+      panel.style.maxWidth = `${maxWidthPx}px`;
+      // 入场动画带 scale 变换，getBoundingClientRect 会返回缩放后的视觉宽度；读取布局宽度。
+      const measured = panel.offsetWidth || panel.getBoundingClientRect().width;
+      return Math.min(maxWidthPx, Math.max(minWidthPx, measured));
+    };
 
     const updatePosition = () => {
       frame = 0;
@@ -105,11 +138,12 @@ export function useAnchoredPopover({
 
       if (sidePlacement && anchorRect) {
         const availableHeight = Math.max(0, Math.floor(maxBottom - minTop));
-        const sideWidth = Math.min(
+        const sideLimit = Math.min(
           maxWidth,
           Math.max(0, rightBoundary - margin * 2),
           Math.max(0, viewportWidth - margin * 2),
         );
+        const sideWidth = contentMode ? sizeContentPanel(sideLimit) : sideLimit;
         const fitsRight = anchorRect.right + gap + sideWidth <= rightBoundary - margin;
         const fitsLeft = anchorRect.left - gap - sideWidth >= margin;
         const side =
@@ -124,7 +158,7 @@ export function useAnchoredPopover({
               : fitsRight
                 ? "right"
                 : null;
-        panel.style.width = `${sideWidth}px`;
+        panel.style.width = contentMode ? "fit-content" : `${sideWidth}px`;
         panel.style.maxHeight = `${availableHeight}px`;
         panel.style.top = "auto";
         panel.style.bottom = "auto";
@@ -211,18 +245,30 @@ export function useAnchoredPopover({
         return;
       }
 
-      const { left, width } = computeAnchoredPopoverHorizontal({
+      const horizontalInput = {
         anchorLeft: anchorRect ? anchorRect.left : null,
         containerLeft,
         containerWidth: container?.clientWidth ?? 0,
         isNarrow,
-        maxWidth,
         margin,
         narrowInset,
         viewportWidth,
         rightBoundary: horizontalRightBoundary,
         leftBoundary: horizontalLeftBoundary,
+      };
+      let { left, width } = computeAnchoredPopoverHorizontal({
+        ...horizontalInput,
+        maxWidth,
       });
+      if (contentMode) {
+        width = sizeContentPanel(width);
+        const measured = computeAnchoredPopoverHorizontal({
+          ...horizontalInput,
+          maxWidth: width,
+        });
+        left = measured.left;
+        width = measured.width;
+      }
 
       const spaceBelow = anchorRect
         ? maxBottom - (anchorRect.bottom + gap) - margin
@@ -240,7 +286,7 @@ export function useAnchoredPopover({
 
       panel.dataset.placement = placeAbove ? "above" : "below";
       panel.dataset.anchored = anchorRect ? "true" : "false";
-      panel.style.width = `${width}px`;
+      panel.style.width = contentMode ? "fit-content" : `${width}px`;
       panel.style.maxHeight = `${available}px`;
       panel.style.top = "auto";
       panel.style.bottom = "auto";
@@ -294,6 +340,8 @@ export function useAnchoredPopover({
     const anchor = anchorRef?.current ?? fallbackAnchorRef?.current;
     if (anchor) observer.observe(anchor);
     if (container) observer.observe(container);
+    // 内容自适应模式下内容/选项变化会改变面板自然宽度，需重新测量并刷新摆位。
+    if (contentMode) observer.observe(panel);
     // 页面上方出现提示条、筛选 chips 撑高工具栏或账号作用域条时，锚点会随布局位移：
     // 观察文档与正文尺寸变化，保证气泡重新测量并留在视口内，不依赖下一次窗口滚动。
     observer.observe(document.documentElement);
@@ -311,6 +359,8 @@ export function useAnchoredPopover({
     anchorRef,
     fallbackAnchorRef,
     maxWidth,
+    widthMode,
+    minWidth,
     gap,
     margin,
     narrowInset,

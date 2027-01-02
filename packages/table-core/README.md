@@ -1,34 +1,49 @@
 ## table-kit-core
 
-`table-kit` 的纯 TypeScript 逻辑与类型包，不依赖 React 或 DOM，可在浏览器、Node.js 与测试环境复用。
+English | [简体中文](https://github.com/xuchaoxin1375/table-kit/blob/main/packages/table-core/README.zh-CN.md)
 
-### 安装
+Pure TypeScript logic and types for table-kit. It has no React or DOM dependency and runs in browsers, Node.js, and test environments.
+
+### Installation
 
 ```bash
 pnpm add table-kit-core
 ```
 
-当前只提供 ESM 构建；命令以 pnpm 为例，也可使用 `npm install table-kit-core`。
+Available with `npm install table-kit-core` as well. ESM only.
 
-### 内容
+### What's inside
 
-- 选择集合、批量模式、选择列显隐策略（`reserved` 常驻占位 / `on-demand` 批量态按需渲染与默认态首列内联复选框）与选择作用域汇总
-- 分页与列宽几何、列偏好模型
-- 筛选条件模型、草稿转换、选项排序/过滤与导出辅助
-- 工具栏分档、气泡定位、滚动条几何（横向代理、纵向滑块、视口高度预算与独立滚动视口纵向滚动归属 `routeTableViewportScroll`）与卡片显示模式
-- 四档能力清单类型
+- Selection sets, bulk mode, selection-column visibility policy (`reserved` and `on-demand`), and selection scope summaries
+- Pagination and column-width geometry, column preference models, and preference migrations
+- Filter condition models, draft conversion, option sorting and filtering, and export helpers
+- Toolbar tiering, popover positioning, scrollbar geometry (horizontal proxy, vertical thumb, viewport height budget, and `routeTableViewportScroll`), and card display modes
+- Capability types for the four table presets
 
-### 示例
+### Usage
 
 ```ts
 import { summarizeSelection, tableMinWidth, type ColumnWidthSpec } from "table-kit-core";
 
+const selectedIds = new Set(["row-1"]);
+const filteredIds = ["row-1", "row-2"];
 const summary = summarizeSelection(selectedIds, filteredIds);
-const minWidth = tableMinWidth(columns, widths, 120);
+
+const widthSpec: ColumnWidthSpec = { key: "name", width: 160, min: 120, max: 240 };
+const minWidth = tableMinWidth([widthSpec], { name: widthSpec.width }, 120);
+
+console.log(summary.inFilter, minWidth);
 ```
 
-完整 API 与类型声明见包内 `dist/*.d.ts`，项目文档与示例见 [table-kit 仓库](https://github.com/xuchaoxin1375/table-kit)。
+### API reference
 
-### 许可
+Full API and type declarations are in `dist/*.d.ts`. Design notes, recipes, and examples live in the [`table-kit` repository](https://github.com/xuchaoxin1375/table-kit).
+
+### Related packages
+
+- [`table-kit-ui`](https://github.com/xuchaoxin1375/table-kit/blob/main/packages/table-ui/README.md) — React 19 components, overlays, filters, hooks, and styles
+- [`table-kit-presets`](https://github.com/xuchaoxin1375/table-kit/blob/main/packages/table-presets/README.md) — capability presets for the four table tiers
+
+### License
 
 [MIT](./LICENSE)

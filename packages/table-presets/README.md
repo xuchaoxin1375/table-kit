@@ -1,6 +1,6 @@
 ## table-kit-presets
 
-`table-kit` 的四档能力清单与继承解析：`basic`、`lookup`、`action`、`workbench` 共享同一套实现，只通过能力开关组合。
+`table-kit` 的四档能力清单与继承解析：`basic`、`lookup`、`action`、`workbench` 共享同一套实现，只通过能力开关组合。基础档起包含表尾横向代理滚动条（`proxyScrollbar`），工作台档追加带双轴常驻滚动条的独立滚动视口（`overlayScrollbars`）。
 
 ### 安装
 

@@ -33,6 +33,8 @@ export interface TableOverlayScrollbarsProps {
   horizontalLabel: string;
   /** 右沿纵向滑块的区域可访问名称。 */
   verticalLabel: string;
+  /** 是否显示轨道底色、边框与两端步进箭头；关闭后仅保留滑块与 16px 槽位占位，默认 true。 */
+  showTrack?: boolean;
 }
 
 interface Metrics {
@@ -74,6 +76,7 @@ export function TableOverlayScrollbars({
   targetRef,
   horizontalLabel,
   verticalLabel,
+  showTrack = true,
 }: TableOverlayScrollbarsProps) {
   const hTrackRef = useRef<HTMLElement>(null);
   const hThumbRef = useRef<HTMLDivElement>(null);
@@ -347,12 +350,12 @@ export function TableOverlayScrollbars({
     };
   }, [measure, scheduleSync, syncStickyChrome, targetRef]);
 
-  // 横向槽在 frame 与表尾槽位之间切换（portal 落位）后，按新节点尺寸同步刷新滑块几何，
-  // 避免新挂载的轨道在下一帧观测前出现滑块宽度为 0 的空窗。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: footerSlot 是触发信号，portal 落位后立即重测
+  // 横向槽在 frame 与表尾槽位之间切换（portal 落位）或显示/隐藏轨道箭头后，按新节点尺寸同步刷新滑块几何，
+  // 避免新挂载或尺寸变化的轨道在下一帧观测前出现滑块宽度为 0 或拖动比例偏差。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: footerSlot/showTrack 是触发信号，槽位或箭头变化后立即重测
   useLayoutEffect(() => {
     measure();
-  }, [footerSlot, measure]);
+  }, [footerSlot, measure, showTrack]);
 
   function handleHorizontalPointerDown(event: ReactPointerEvent<HTMLElement>) {
     if (event.button !== 0) return;
@@ -488,21 +491,26 @@ export function TableOverlayScrollbars({
   }
 
   const horizontalScrollbar = (
-    <div className="table-overlay-scrollbar table-overlay-scrollbar-x">
+    <div
+      className="table-overlay-scrollbar table-overlay-scrollbar-x"
+      data-track={showTrack ? undefined : "hidden"}
+    >
       <div className="table-overlay-lane">
-        <button
-          type="button"
-          className="table-overlay-arrow"
-          aria-label={`${horizontalLabel}：向左`}
-          tabIndex={-1}
-          disabled={!overflow.x}
-          onClick={() => nudge("x", -TABLE_SCROLLBAR_ARROW_STEP_X)}
-        >
-          <span
-            className="table-overlay-arrow-icon table-overlay-arrow-icon-left"
-            aria-hidden="true"
-          />
-        </button>
+        {showTrack ? (
+          <button
+            type="button"
+            className="table-overlay-arrow"
+            aria-label={`${horizontalLabel}：向左`}
+            tabIndex={-1}
+            disabled={!overflow.x}
+            onClick={() => nudge("x", -TABLE_SCROLLBAR_ARROW_STEP_X)}
+          >
+            <span
+              className="table-overlay-arrow-icon table-overlay-arrow-icon-left"
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
         <section
           ref={hTrackRef}
           className="table-overlay-track"
@@ -517,39 +525,46 @@ export function TableOverlayScrollbars({
         >
           <div ref={hThumbRef} className="table-overlay-thumb" />
         </section>
-        <button
-          type="button"
-          className="table-overlay-arrow"
-          aria-label={`${horizontalLabel}：向右`}
-          tabIndex={-1}
-          disabled={!overflow.x}
-          onClick={() => nudge("x", TABLE_SCROLLBAR_ARROW_STEP_X)}
-        >
-          <span
-            className="table-overlay-arrow-icon table-overlay-arrow-icon-right"
-            aria-hidden="true"
-          />
-        </button>
+        {showTrack ? (
+          <button
+            type="button"
+            className="table-overlay-arrow"
+            aria-label={`${horizontalLabel}：向右`}
+            tabIndex={-1}
+            disabled={!overflow.x}
+            onClick={() => nudge("x", TABLE_SCROLLBAR_ARROW_STEP_X)}
+          >
+            <span
+              className="table-overlay-arrow-icon table-overlay-arrow-icon-right"
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
       </div>
     </div>
   );
 
   const verticalScrollbar = (
-    <div className="table-overlay-scrollbar table-overlay-scrollbar-y">
+    <div
+      className="table-overlay-scrollbar table-overlay-scrollbar-y"
+      data-track={showTrack ? undefined : "hidden"}
+    >
       <div className="table-overlay-lane">
-        <button
-          type="button"
-          className="table-overlay-arrow"
-          aria-label={`${verticalLabel}：向上`}
-          tabIndex={-1}
-          disabled={!overflow.y}
-          onClick={() => nudge("y", -TABLE_SCROLLBAR_ARROW_STEP_Y)}
-        >
-          <span
-            className="table-overlay-arrow-icon table-overlay-arrow-icon-up"
-            aria-hidden="true"
-          />
-        </button>
+        {showTrack ? (
+          <button
+            type="button"
+            className="table-overlay-arrow"
+            aria-label={`${verticalLabel}：向上`}
+            tabIndex={-1}
+            disabled={!overflow.y}
+            onClick={() => nudge("y", -TABLE_SCROLLBAR_ARROW_STEP_Y)}
+          >
+            <span
+              className="table-overlay-arrow-icon table-overlay-arrow-icon-up"
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
         <section
           ref={vTrackRef}
           className="table-overlay-track"
@@ -564,19 +579,21 @@ export function TableOverlayScrollbars({
         >
           <div ref={vThumbRef} className="table-overlay-thumb" />
         </section>
-        <button
-          type="button"
-          className="table-overlay-arrow"
-          aria-label={`${verticalLabel}：向下`}
-          tabIndex={-1}
-          disabled={!overflow.y}
-          onClick={() => nudge("y", TABLE_SCROLLBAR_ARROW_STEP_Y)}
-        >
-          <span
-            className="table-overlay-arrow-icon table-overlay-arrow-icon-down"
-            aria-hidden="true"
-          />
-        </button>
+        {showTrack ? (
+          <button
+            type="button"
+            className="table-overlay-arrow"
+            aria-label={`${verticalLabel}：向下`}
+            tabIndex={-1}
+            disabled={!overflow.y}
+            onClick={() => nudge("y", TABLE_SCROLLBAR_ARROW_STEP_Y)}
+          >
+            <span
+              className="table-overlay-arrow-icon table-overlay-arrow-icon-down"
+              aria-hidden="true"
+            />
+          </button>
+        ) : null}
       </div>
     </div>
   );

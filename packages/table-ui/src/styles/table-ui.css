@@ -139,87 +139,6 @@
   --glass-solid-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.glass-panel,
-.glass-panel-arrow,
-.glass-dock {
-  background-color: transparent;
-  background-image: var(--glass-highlight), var(--glass-bg-gradient);
-  -webkit-backdrop-filter: var(--glass-backdrop);
-  backdrop-filter: var(--glass-backdrop);
-}
-
-.glass-panel,
-.glass-dock {
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-}
-
-.glass-panel-arrow {
-  border-top: 1px solid var(--glass-border);
-  border-left: 1px solid var(--glass-border);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-panel,
-  .glass-dock {
-    background-color: var(--glass-solid-bg);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--glass-solid-border);
-    box-shadow: var(--glass-solid-shadow);
-  }
-
-  .glass-panel-arrow {
-    background-color: var(--glass-solid-bg);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--glass-solid-border);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-panel,
-  .glass-dock {
-    background-color: var(--glass-solid-bg);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--glass-solid-border);
-    box-shadow: var(--glass-solid-shadow);
-  }
-
-  .glass-panel-arrow {
-    background-color: var(--glass-solid-bg);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--glass-solid-border);
-  }
-}
-
-@media (prefers-contrast: more) {
-  .glass-panel,
-  .glass-dock {
-    background-color: var(--glass-solid-bg);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--c-text-2);
-    box-shadow: var(--glass-solid-shadow);
-  }
-
-  .glass-panel-arrow {
-    background-color: var(--glass-solid-bg);
-    background-image: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-color: var(--c-text-2);
-  }
-}
-
-
 * {
   box-sizing: border-box;
 }
@@ -2866,6 +2785,9 @@ body.popover-resizing {
 .table-scrollbar[hidden] {
   display: none;
 }
+.table-scrollbar[data-track="hidden"] {
+  background: transparent;
+}
 .table-scrollbar-track {
   width: 100%;
   height: 12px;
@@ -4253,6 +4175,11 @@ body:has(.table-viewport-card) .toast-region {
   border-radius: var(--radius-xs);
 }
 
+.table-overlay-scrollbar[data-track="hidden"] .table-overlay-lane {
+  background: transparent;
+  border-color: transparent;
+}
+
 .table-overlay-scrollbar-x .table-overlay-lane {
   top: 0;
   right: var(--table-scrollbar-inset-right, 0px);
@@ -4507,6 +4434,109 @@ body.sidebar-collapsed .table-card .bulk-bar {
   }
 }
 
+
+/* 共享毛玻璃预设：放在组件基础样式之后，避免被 .popover-panel / .row-context-menu 等实色背景覆盖；
+   宿主可通过根或容器的 data-table-kit-glass="off" 统一回退实色。 */
+.glass-panel,
+.glass-panel-arrow,
+.glass-dock {
+  background-color: transparent;
+  background-image: var(--glass-highlight), var(--glass-bg-gradient);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+}
+
+.glass-panel,
+.glass-dock {
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-panel-arrow {
+  border-top: 1px solid var(--glass-border);
+  border-left: 1px solid var(--glass-border);
+}
+
+:where([data-table-kit-glass="off"]) .glass-panel,
+:where([data-table-kit-glass="off"]) .glass-dock,
+:where([data-table-kit-glass="off"]).glass-panel,
+:where([data-table-kit-glass="off"]).glass-dock {
+  background-color: var(--glass-solid-bg);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--glass-solid-border);
+  box-shadow: var(--glass-solid-shadow);
+}
+
+:where([data-table-kit-glass="off"]) .glass-panel-arrow,
+:where([data-table-kit-glass="off"]).glass-panel-arrow {
+  background-color: var(--glass-solid-bg);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--glass-solid-border);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel,
+  .glass-dock {
+    background-color: var(--glass-solid-bg);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--glass-solid-border);
+    box-shadow: var(--glass-solid-shadow);
+  }
+
+  .glass-panel-arrow {
+    background-color: var(--glass-solid-bg);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--glass-solid-border);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-dock {
+    background-color: var(--glass-solid-bg);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--glass-solid-border);
+    box-shadow: var(--glass-solid-shadow);
+  }
+
+  .glass-panel-arrow {
+    background-color: var(--glass-solid-bg);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--glass-solid-border);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .glass-panel,
+  .glass-dock {
+    background-color: var(--glass-solid-bg);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--c-text-2);
+    box-shadow: var(--glass-solid-shadow);
+  }
+
+  .glass-panel-arrow {
+    background-color: var(--glass-solid-bg);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--c-text-2);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

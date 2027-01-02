@@ -56,12 +56,12 @@ const preset = resolveTablePreset("action");
 
 - `table-kit-ui` 提供根入口以及 `table`、`overlays`、`filters`、`ui`、`hooks` 子路径导出，样式入口为 `table-kit-ui/styles.css`；当前只提供 ESM 构建，宿主使用支持 `exports` 的打包器与 React 19。
 - `react` 与 `react-dom` 作为 peerDependencies，由宿主提供；本地 link 或 monorepo 消费时在构建工具中配置 React dedupe，避免加载两份 React。
-- 样式默认令牌位于零优先级 `:where(:root)`，深色令牌通过 `:where(:root[data-theme="dark"])` 提供；宿主可在自身样式中覆盖 `--c-*` 与 `--glass-*` 语义变量。
+- 样式默认令牌位于零优先级 `:where(:root)`，深色令牌通过 `:where(:root[data-theme="dark"])` 提供；宿主可在自身样式中覆盖 `--c-*` 与 `--glass-*` 语义变量。共享毛玻璃预设应用于弹层、右键菜单、筛选导出/帮助菜单与批量条，默认开启；在 `html` 或根容器设置 `data-table-kit-glass="off"` 可统一回退实色，无 `backdrop-filter`、减少透明与高对比模式下自动回退。
 - 图标默认使用包内静态图标；宿主可通过 `IconProvider` 注入自身图标系统，使所有套件组件改用宿主图标渲染。默认图标集集中在单个 `Icon` 模块以兼容按名称取图标的组件用法，宿主若需严格按图标裁剪可注入自己的 `Icon` 渲染器。
 - 组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。
 - 样式使用语义 CSS 自定义属性与共享玻璃预设；宿主通过覆盖令牌映射到自身设计系统。
 - 条件筛选原语 `FilterConditionsPanel`、`FilterConditionChips` 及其核心模型支持自定义操作符联合类型（默认 10 种操作符，宿主可仅使用 `contains`/`equals`/`startsWith`/`endsWith` 等子集），并提供 `describeValueHint` 与 `summarizeCondition` 回调承载宿主字段语义。
-- 滚动条：`TableScrollbar` 提供表尾顶部的轻量横向代理条（宿主需隐藏原生横向滚动条）；`TableOverlayScrollbars` 配合 `.table-card.table-viewport-card`、`.table-scroll-frame` 与 `.table-scroll` 提供表格独立滚动视口的横向与右侧纵向常驻滚动条，包含步进箭头、无溢出满轨淡显、表尾/批量条避让与视口高度预算。两种模式互斥，不要同时挂载。
+- 滚动条：基础、查找与操作档在表尾顶部使用 `TableScrollbar` 轻量横向代理条（宿主需隐藏原生横向滚动条），工作台档使用 `TableOverlayScrollbars` 配合 `.table-card.table-viewport-card`、`.table-scroll-frame` 与 `.table-scroll` 提供横向与右侧纵向常驻滚动条，包含步进箭头、无溢出满轨淡显、表尾/批量条避让与视口高度预算。两者都支持 `showTrack={false}` 隐藏轨道底色、边框与箭头（独立视口保留 16px 槽位占位，仅保留滑块）。两种模式互斥，不要同时挂载，卡片视图不挂载表格滚动条。
 
 ### 示例与模板
 

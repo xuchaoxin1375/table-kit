@@ -21,6 +21,21 @@ describe("TableScrollbar", () => {
     expect(html).toContain('tabindex="-1"');
     expect(html).toContain('class="table-scrollbar-spacer"');
   });
+
+  it("marks the proxy track hidden when showTrack is false", () => {
+    const targetRef = createRef<HTMLElement>();
+    const html = renderToStaticMarkup(
+      createElement(TableScrollbar, {
+        targetRef,
+        label: "横向滚动条目列表",
+        showTrack: false,
+      }),
+    );
+
+    expect(html).toContain('data-track="hidden"');
+    expect(html).toContain('class="table-scrollbar-track"');
+    expect(html).toContain('aria-label="横向滚动条目列表"');
+  });
 });
 
 describe("TableOverlayScrollbars", () => {
@@ -51,6 +66,26 @@ describe("TableOverlayScrollbars", () => {
     }
     expect(html.match(/disabled=""/g)).toHaveLength(4);
     expect(html.match(/tabindex="-1"/g)?.length).toBeGreaterThanOrEqual(6);
+    expect(html).toContain('aria-label="横向滚动条目列表"');
+    expect(html).toContain('aria-label="纵向滚动条目列表"');
+  });
+
+  it("hides track chrome and arrow buttons when showTrack is false", () => {
+    const targetRef = createRef<HTMLElement>();
+    const html = renderToStaticMarkup(
+      createElement(TableOverlayScrollbars, {
+        targetRef,
+        horizontalLabel: "横向滚动条目列表",
+        verticalLabel: "纵向滚动条目列表",
+        showTrack: false,
+      }),
+    );
+
+    expect(html.match(/data-track="hidden"/g)).toHaveLength(2);
+    expect(html).not.toContain("table-overlay-arrow");
+    expect(html.match(/class="table-overlay-lane"/g)).toHaveLength(2);
+    expect(html.match(/class="table-overlay-track"/g)).toHaveLength(2);
+    expect(html.match(/class="table-overlay-thumb"/g)).toHaveLength(2);
     expect(html).toContain('aria-label="横向滚动条目列表"');
     expect(html).toContain('aria-label="纵向滚动条目列表"');
   });

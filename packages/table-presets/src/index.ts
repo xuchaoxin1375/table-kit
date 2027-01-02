@@ -19,6 +19,7 @@ export const TABLE_PRESETS: Readonly<Record<TablePresetId, TablePresetDefinition
       "stickyFooter",
       "tableStates",
       "horizontalScroll",
+      "proxyScrollbar",
     ],
     acceptance: ["sorting-controls", "column-resize", "sticky-footer", "states"],
   },
@@ -42,7 +43,6 @@ export const TABLE_PRESETS: Readonly<Record<TablePresetId, TablePresetDefinition
       "cardDisplayMode",
       "cardDetailPanel",
       "rowContextMenu",
-      "proxyScrollbar",
     ],
     acceptance: [
       "selection-scope",

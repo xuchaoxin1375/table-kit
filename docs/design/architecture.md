@@ -83,6 +83,8 @@ flowchart LR
 - 以语义 CSS 自定义属性作为主题契约，包内提供默认浅色与深色值，宿主可映射到现有 `--c-*`、Kumo 或其他设计令牌。
 - 类名与 DOM 契约保持稳定；新增组件使用明确的包内前缀，现有类名冲突通过只引入一套表格样式与 CSS 级联层控制。
 - 样式随包提供单一入口，包含组件样式、玻璃预设与无 `backdrop-filter`、减少透明、高对比回退；宿主不得再复制一份组件 CSS。
+- 共享毛玻璃预设（`.glass-panel`、`.glass-dock`、`.glass-panel-arrow`）默认作用于弹层、右键菜单、筛选导出/帮助菜单与批量条；预设层叠放在组件基础样式之后，避免被实色背景、边框与阴影覆盖。宿主在 `html` 或根容器设置 `data-table-kit-glass="off"` 可统一回退实色与实色阴影。
+- 滚动条：基础档起通过 `proxyScrollbar` 在表尾挂载 `TableScrollbar` 轻量横向代理，`workbench` 追加 `overlayScrollbars` 独立双轴视口；两者均支持 `showTrack`（默认 `true`），关闭时隐藏轨道底色、边框与步进箭头、仅保留滑块，独立视口保留 16px 槽位占位以避免布局跳动。
 - 宿主页面自定义样式只允许做布局与业务令牌映射，不重写表格原语外观。
 
 #### 宿主职责
@@ -98,9 +100,9 @@ flowchart LR
 
 | 档位 | 继承 | 默认能力 | 典型任务 |
 | --- | --- | --- | --- |
-| `basic` | 无 | `sorting`、`columnResize`、`pagination`、`stickyFooter`、`tableStates`、`horizontalScroll` | 只读预览、摘要列表、数据量受控的轻量页 |
+| `basic` | 无 | `sorting`、`columnResize`、`pagination`、`stickyFooter`、`tableStates`、`horizontalScroll`、`proxyScrollbar` | 只读预览、摘要列表、数据量受控的轻量页 |
 | `lookup` | `basic` | 增加 `search`、`columnFilter` | 日常管理列表，以查找和浏览为主 |
-| `action` | `lookup` | 增加 `selection`、`bulkMode`、`bulkSelectionScope`、`rowActions`、`export`、`toolbarTiers`、`viewMode`、`cardDisplayMode`、`cardDetailPanel`、`rowContextMenu`、`proxyScrollbar` | 需要选择、批量变更、导出或审核的列表 |
+| `action` | `lookup` | 增加 `selection`、`bulkMode`、`bulkSelectionScope`、`rowActions`、`export`、`toolbarTiers`、`viewMode`、`cardDisplayMode`、`cardDetailPanel`、`rowContextMenu` | 需要选择、批量变更、导出或审核的列表 |
 | `workbench` | `action` | 增加 `displayPanel`、`columnOrder`、`conditionFilter`、`dualFilter`、`filterExportMenu`、`filterGroupTabs`、`overlayScrollbars` | 列多、操作密集、需要列偏好、双筛选与完整导出路径的宽表 |
 
 能力清单结构：
@@ -117,7 +119,8 @@ flowchart LR
         "pagination",
         "stickyFooter",
         "tableStates",
-        "horizontalScroll"
+        "horizontalScroll",
+        "proxyScrollbar"
       ],
       "acceptance": [
         "sorting-controls",
@@ -143,8 +146,7 @@ flowchart LR
         "viewMode",
         "cardDisplayMode",
         "cardDetailPanel",
-        "rowContextMenu",
-        "proxyScrollbar"
+        "rowContextMenu"
       ],
       "acceptance": [
         "selection-scope",

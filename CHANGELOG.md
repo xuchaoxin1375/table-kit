@@ -1,5 +1,13 @@
 ## 变更记录
 
+### 未发布
+
+- `table-presets`：基础档起包含 `proxyScrollbar`，基础、查找与操作档默认挂载表尾 `TableScrollbar` 横向代理；工作台档继续使用 `TableOverlayScrollbars` 独立滚动视口。
+- `table-ui`：`TableScrollbar` 与 `TableOverlayScrollbars` 新增 `showTrack`（默认 `true`）；关闭后隐藏轨道底色、边框与步进箭头，仅保留滑块，独立视口保留 16px 槽位占位。
+- `table-ui`：修复共享毛玻璃预设被组件实色背景、边框与阴影覆盖的问题；新增 `data-table-kit-glass="off"` 总开关回退实色，保留无 `backdrop-filter`、减少透明与高对比回退。
+- `table-core`：纵向滚动条几何新增 `computeVerticalScrollbarThumb` 与类型导出，保留 `computePageScrollbarThumb` 兼容别名；`computeTableScrollMaxHeight` 对非法 `bottomGap` 回退默认间距。
+- 示例：修复基础表空白工具栏，补充四档典型场景、毛玻璃开关与滚动条轨道开关；发布 GitHub Pages 在线示例与四档样张。
+
 ### 0.3.1 — 2027-01-02
 
 - 通过 GitHub Actions Trusted Publishing 发布 0.3.1，验证 OIDC 发布流程与 provenance 生成；无功能变更。

@@ -36,17 +36,17 @@
 | 数据与查询 | 行数据、分页结果、加载/错误/空状态、筛选与排序参数 | 表格渲染、状态展示、受控交互与分页器 |
 | 选择与批量 | 选择集合、范围快照、确认弹窗、请求与失败恢复 | 选择列协议、选择范围菜单、批量浮条与动作菜单 |
 | 偏好与布局 | 存储键、默认列宽、对象名词与文案 | 列宽几何、偏好控制器、显示选项、卡片视图切换 |
-| 主题与图标 | 语义令牌映射、可选 `IconProvider` 图标适配器 | 组件样式、共享毛玻璃预设与回退 |
+| 主题与图标 | 语义令牌映射、`data-table-kit-glass="off"` 毛玻璃总开关、可选 `IconProvider` 图标适配器 | 组件样式、共享毛玻璃预设与自动回退 |
 | 验收 | 项目检查、真实入口走查与未执行项记录 | 能力清单、组件行为测试与示例宿主 |
 
 ### 基础表 `basic`
 
-适用任务：只读预览、摘要列表、数据量受控的轻量页。
+适用任务：只读预览、摘要列表、数据量受控的轻量页；典型场景为只读资产清单、巡检结果摘要、周报快照。
 
-- 默认能力：`sorting`、`columnResize`、`pagination`、`stickyFooter`、`tableStates`、`horizontalScroll`。
-- 组合原语：`ResizableColgroup`、`ColumnResizer`、`FillerHeaderCell`、`FillerBodyCell`、`TableFooter`、`TablePagination`。
-- 不实例化：选择列、批量状态、批量浮条、显示选项、列顺序拖动、筛选浮层、右键菜单、导出。
-- 宿主接线：行数据与稳定 ID、排序列配置与 `aria-sort`、列宽偏好存储键、分页状态与回调。
+- 默认能力：`sorting`、`columnResize`、`pagination`、`stickyFooter`、`tableStates`、`horizontalScroll`、`proxyScrollbar`。
+- 组合原语：`ResizableColgroup`、`ColumnResizer`、`FillerHeaderCell`、`FillerBodyCell`、`TableFooter` 顶部滚动条槽位、`TablePagination`、`TableScrollbar`。
+- 不实例化：选择列、批量状态、批量浮条、显示选项、列顺序拖动、筛选浮层、右键菜单、导出、独立滚动视口。
+- 宿主接线：行数据与稳定 ID、排序列配置与 `aria-sort`、列宽偏好存储键、分页状态与回调、隐藏原生横向滚动条并按需传入 `showTrack`。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";
@@ -76,7 +76,7 @@ const { capabilities } = resolveTablePreset("basic");
 
 ### 查找表 `lookup`
 
-适用任务：日常管理列表，以搜索与浏览为主。
+适用任务：日常管理列表，以搜索与浏览为主；典型场景为日常管理列表、按状态或服务商快速定位。
 
 - 在基础表上增加 `search` 与 `columnFilter`（列头值筛，Excel 轻量版）。
 - 组合原语：基础表原语 + `ColumnFilterPopover`、`FilterOptionList`、`FilterOptionRow`、`FilterPopoverFooter`、`FilterBottomSheet`、`FilterGroupTabsPanel`、`Chip`。
@@ -105,9 +105,9 @@ const { capabilities } = resolveTablePreset("lookup");
 
 ### 操作表 `action`
 
-适用任务：需要批量变更、导出或审核的列表。
+适用任务：需要批量变更、导出或审核的列表；典型场景为批量变更与审核、值班处理队列、按筛选导出。
 
-- 在查找表上增加 `selection`、`bulkMode`、`bulkSelectionScope`、`rowActions`、`export`、`toolbarTiers`、`viewMode`、`cardDisplayMode`、`cardDetailPanel`、`rowContextMenu`、`proxyScrollbar`。
+- 在查找表上增加 `selection`、`bulkMode`、`bulkSelectionScope`、`rowActions`、`export`、`toolbarTiers`、`viewMode`、`cardDisplayMode`、`cardDetailPanel`、`rowContextMenu`。
 - 组合原语：查找表原语 + `BulkActionTrigger`、`BulkActionBar`、`ActionLimitButton`、`SelectionScopeTrigger`、`SelectionScopeMenu`、`ViewModeToggle`、`CardDisplayModeToggle`、`CardListOptions`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`CardDetailPanel`，以及 `useBulkMode`、`useTablePreferences`、`useStickyFooterHeight`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`。
 - 宿主接线：选择集合与筛选内/外汇总、作用域动作、批量动作与确认、部分失败重试、卡片视图等价入口、表格卡片 `data-bulk-mode` 与 `--sticky-footer-height`。
 - 约束：桌面批量条优先单行展示全部动作，放不下时收进浮条内“更多”菜单；窄屏保持紧凑摘要与 44px“操作”按钮；选择范围与收起保持可见。
@@ -146,13 +146,13 @@ const summary = summarizeSelection(selectedIds, filteredIds);
 
 ### 工作台表 `workbench`
 
-适用任务：列多、操作密集、需要列偏好、条件筛选与完整导出路径的宽表。
+适用任务：列多、操作密集、需要列偏好、条件筛选与完整导出路径的宽表；典型场景为多列宽表治理、运营对账、组合条件筛选与导出。
 
 - 在操作表上增加 `displayPanel`、`columnOrder`、`conditionFilter`、`dualFilter`、`filterExportMenu`、`filterGroupTabs`、`overlayScrollbars`。
 - 组合原语：操作表原语 + `DisplayPanel`、`useColumnOrderDrag`、`useColumnAutoFit`、`FilterConditionsPanel`、`FilterConditionChips`、`FilterGroupTabsPanel`、`FilterExportMenu`、`TableOverlayScrollbars`、`TableFooter` 顶部滚动条槽位（`TableScrollbar` 用于未启用独立视口时的横向代理条）。
 - 宿主接线：显示列/列顺序/列宽偏好、列头拖拽与显示选项共享同一 `columnOrder`、条件层草稿/应用与 chips 同步、双入口 AND 与同字段重叠说明、导出计数与筛选结果回调、独立滚动视口与吸底表尾避让。
 - 约束：条件层与列头值筛共用 URL/查询状态；筛选导出与动作作用域一致；列宽自适应禁用原因由宿主传入。
-- 滚动条：启用 `overlayScrollbars` 时使用 `TableOverlayScrollbars` 与 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构，横向槽自动挂入 `TableFooter` 槽位、纵向槽占右侧独立列；不要同时挂载 `TableScrollbar`。未启用独立视口的 `action` 档使用 `TableScrollbar` 轻量横向代理，并由宿主隐藏原生横向滚动条。
+- 滚动条：启用 `overlayScrollbars` 时使用 `TableOverlayScrollbars` 与 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构，横向槽自动挂入 `TableFooter` 槽位、纵向槽占右侧独立列；不要同时挂载 `TableScrollbar`。基础、查找与操作档使用表尾 `TableScrollbar` 轻量横向代理，并由宿主隐藏原生横向滚动条；两者均支持 `showTrack={false}` 隐藏轨道底色、边框与两端箭头，仅保留滑块。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";
@@ -198,6 +198,6 @@ const scrollRef = useRef<HTMLElement>(null);
 
 ### 验收与升级
 
-- 每档只验收已启用能力；基础表启用分页时同样验收吸底表尾，操作表与工作台表验收作用域、批量与筛选一致性。
+- 每档只验收已启用能力；基础表验收吸底表尾与横向代理滚动条，操作表与工作台表验收作用域、批量与筛选一致性，工作台另验收独立滚动视口；`showTrack={false}` 时验证轨道/箭头隐藏、滑块仍可拖点且布局不跳动。
 - 完整验收项见 `packages/table-presets` 的能力清单与 `packages/table-ui` 的组件测试。
 - recipe 顶部建议记录生成时的 `table-kit-*` 版本与来源提交；升级前阅读变更记录并对照替换点，避免直接覆盖项目业务代码。

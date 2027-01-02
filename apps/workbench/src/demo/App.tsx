@@ -132,27 +132,36 @@ const EMPTY_COLUMN_FILTERS: ColumnFilters = { provider: [], status: [], region: 
 const EMPTY_ITEMS: readonly DemoItem[] = [];
 const DEFAULT_SORT: DemoSort = { key: "updatedAt", order: "desc" };
 
-const TIER_INFO: readonly { key: DemoTier; label: string; description: string }[] = [
+const TIER_INFO: readonly {
+  key: DemoTier;
+  label: string;
+  description: string;
+  scenario: string;
+}[] = [
   {
     key: "basic",
     label: "基础表",
     description: "基础表：语义表格、共享表头排序、基础列宽、分页与状态；不含搜索、选择、列显示偏好与导出。",
+    scenario: "只读资产清单、巡检结果摘要、周报快照",
   },
   {
     key: "lookup",
     label: "查找表",
     description: "查找表：增加搜索和列头值筛选；不含批量选择、显示选项、条件层和导出。",
+    scenario: "日常管理列表、按状态或服务商快速定位",
   },
   {
     key: "operations",
     label: "操作表",
     description: "操作表：增加选择与批量条、粘性操作列、右键菜单、导出和代理横向滚动条。",
+    scenario: "批量变更与审核、值班处理队列、按筛选导出",
   },
   {
     key: "workbench",
     label: "工作台表",
     description:
       "工作台表：增加显示选项三页签、列头列序拖动、Cloudflare 条件层、多字段窄屏抽屉、筛选导出菜单与独立滚动视口（纵横常驻滚动条）。",
+    scenario: "多列宽表治理、运营对账、组合条件筛选与导出",
   },
 ];
 
@@ -235,6 +244,8 @@ export function App() {
   );
   const [tier, setTier] = useState<DemoTier>("workbench");
   const [overlayViewportEnabled, setOverlayViewportEnabled] = useState(true);
+  const [glassEnabled, setGlassEnabled] = useState(true);
+  const [showScrollbarTrack, setShowScrollbarTrack] = useState(true);
   const [dataState, setDataState] = useState<DemoDataState>("ready");
   const [query, setQuery] = useState("");
   const [conditionState, setConditionState] =
@@ -296,7 +307,7 @@ export function App() {
       columnOrder: tier === "workbench",
       conditionFilter: tier === "workbench",
       groupColumnFilter: tier === "workbench",
-      proxyScrollbar: tier === "operations" || tier === "workbench",
+      proxyScrollbar: true,
       overlayScrollbars: tier === "workbench",
       cardView: tier === "operations" || tier === "workbench",
     }),
@@ -342,6 +353,13 @@ export function App() {
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (glassEnabled) root.removeAttribute("data-table-kit-glass");
+    else root.setAttribute("data-table-kit-glass", "off");
+    return () => root.removeAttribute("data-table-kit-glass");
+  }, [glassEnabled]);
 
   function showToast(message: string) {
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -1038,6 +1056,17 @@ export function App() {
   const hasCardMoreSections = cardView || (!inlineViewSwitch && capabilities.cardView);
   const morePlan = planToolbarOverflow(moreItems, hasCardMoreSections);
   const toolbarSummary = `第 ${total === 0 ? 0 : start + 1}–${Math.min(start + pageSize, total)} 条，共 ${total} 条`;
+  const sortChanged = sort.key !== DEFAULT_SORT.key || sort.order !== DEFAULT_SORT.order;
+  const hasToolbarContent =
+    capabilities.search ||
+    sortChanged ||
+    inlineCondition ||
+    inlineDisplay ||
+    inlineBulkAction ||
+    inlineViewSwitch ||
+    inlineExport ||
+    Boolean(morePlan.inlineItem) ||
+    morePlan.showMore;
   const tableView = (
     <DemoTable
       columns={visibleColumns}
@@ -1075,7 +1104,7 @@ export function App() {
   );
 
   return (
-    <main className="demo-page" style={pageStyle}>
+    <main className={`demo-page${glassEnabled ? " is-glass" : ""}`} style={pageStyle}>
       <header className="demo-header">
         <div>
           <h1>表格工作台基线 · 组件复用综合案例</h1>
@@ -1084,7 +1113,11 @@ export function App() {
           </p>
         </div>
         <div className="demo-controls">
-          <div className="demo-tier-switch" role="group" aria-label="能力档位">
+          <div
+            className={`demo-tier-switch${glassEnabled ? " glass-panel" : ""}`}
+            role="group"
+            aria-label="能力档位"
+          >
             {TIER_INFO.map((item) => (
               <button
                 key={item.key}
@@ -1113,6 +1146,29 @@ export function App() {
               <Icon name="table" size={14} /> 独立滚动视口：{overlayViewportActive ? "开" : "关"}
             </button>
           ) : null}
+          <button
+            className="btn btn-secondary btn-sm"
+            type="button"
+            aria-pressed={glassEnabled}
+            title="切换演示页与共享浮层的毛玻璃效果"
+            onClick={() => setGlassEnabled((enabled) => !enabled)}
+          >
+            <Icon name="wand" size={14} /> 毛玻璃：{glassEnabled ? "开" : "关"}
+          </button>
+          <button
+            className="btn btn-secondary btn-sm"
+            type="button"
+            aria-pressed={showScrollbarTrack}
+            disabled={cardView}
+            title={
+              cardView
+                ? "卡片视图不挂载表格滚动条"
+                : "切换滚动条轨道底色、边框与步进箭头；关闭后仅保留滑块"
+            }
+            onClick={() => setShowScrollbarTrack((visible) => !visible)}
+          >
+            <Icon name="eye" size={14} /> 滚动条轨道：{showScrollbarTrack ? "显示" : "隐藏"}
+          </button>
           <label className="demo-state-select">
             <span>数据状态</span>
             <select
@@ -1128,196 +1184,206 @@ export function App() {
           </label>
         </div>
         <p className="demo-tier-desc">{activeTier.description}</p>
+        <p className="demo-tier-scenario">
+          <span>典型场景：</span>
+          {activeTier.scenario}
+        </p>
       </header>
 
-      <section ref={toolbarRef} className="demo-toolbar-card" aria-label="表格工具栏">
-        {capabilities.search ? (
-          <div className="demo-search-field">
-            <Icon name="search" size={15} />
-            <label className="sr-only" htmlFor="demo-table-search">
-              搜索条目
-            </label>
-            <input
-              id="demo-table-search"
-              ref={searchInputRef}
-              type="search"
-              className="demo-search-input"
-              placeholder="搜索名称、ID、服务商、区域或备注"
-              autoComplete="off"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-            />
-            {query ? (
-              <button
-                className="demo-search-clear"
-                type="button"
-                aria-label="清除搜索"
-                title="清除搜索"
-                onClick={() => {
-                  setQuery("");
+      {hasToolbarContent ? (
+        <section
+          ref={toolbarRef}
+          className={`demo-toolbar-card${glassEnabled ? " glass-panel" : ""}`}
+          aria-label="表格工具栏"
+        >
+          {capabilities.search ? (
+            <div className="demo-search-field">
+              <Icon name="search" size={15} />
+              <label className="sr-only" htmlFor="demo-table-search">
+                搜索条目
+              </label>
+              <input
+                id="demo-table-search"
+                ref={searchInputRef}
+                type="search"
+                className="demo-search-input"
+                placeholder="搜索名称、ID、服务商、区域或备注"
+                autoComplete="off"
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
                   setPage(1);
-                  window.requestAnimationFrame(() => searchInputRef.current?.focus());
+                }}
+              />
+              {query ? (
+                <button
+                  className="demo-search-clear"
+                  type="button"
+                  aria-label="清除搜索"
+                  title="清除搜索"
+                  onClick={() => {
+                    setQuery("");
+                    setPage(1);
+                    window.requestAnimationFrame(() => searchInputRef.current?.focus());
+                  }}
+                >
+                  <Icon name="x" size={13} />
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="demo-toolbar-actions">
+            {sortChanged ? (
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => {
+                  setSort(DEFAULT_SORT);
+                  setPage(1);
                 }}
               >
-                <Icon name="x" size={13} />
+                <Icon name="rotate" size={14} /> 重置排序
               </button>
             ) : null}
+            {inlineCondition ? (
+              <button
+                ref={conditionTriggerRef}
+                className="btn btn-secondary"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={conditionOpen}
+                onClick={() => {
+                  if (conditionOpen) closeConditionPanel("close");
+                  else openConditionPanel();
+                }}
+              >
+                <Icon name="filter" size={14} /> 条件筛选
+                {conditionState.conditions.length > 0 ? (
+                  <span className="filter-trigger-count" aria-hidden="true">
+                    {conditionState.conditions.length}
+                  </span>
+                ) : null}
+              </button>
+            ) : null}
+            {inlineDisplay ? (
+              <button
+                ref={displayTriggerRef}
+                className="btn btn-secondary"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={displayOpen}
+                onClick={() => {
+                  if (displayOpen) {
+                    setDisplayOpen(false);
+                    return;
+                  }
+                  openDisplayPanel();
+                }}
+              >
+                <Icon name="columns" size={14} /> 显示选项
+              </button>
+            ) : null}
+            {inlineBulkAction ? (
+              <BulkActionTrigger
+                buttonRef={bulkInlineTriggerRef}
+                controlsId={bulkBarId}
+                expanded={bulkMode.batchActive}
+                className="btn btn-secondary"
+                onClick={() => bulkMode.open("inline")}
+              />
+            ) : null}
+            {inlineViewSwitch ? (
+              <ViewModeToggle value={effectiveViewMode} onChange={handleViewModeChange} />
+            ) : null}
+            {inlineExport ? (
+              <SplitButton
+                label="导出筛选结果 CSV"
+                icon="fileDown"
+                onPrimary={handleExportFilteredCsv}
+                items={[
+                  {
+                    id: "csv",
+                    label: "导出当前筛选 CSV",
+                    description: `共 ${filteredItems.length} 条`,
+                    icon: "fileDown",
+                    onSelect: handleExportFilteredCsv,
+                  },
+                  {
+                    id: "json",
+                    label: "导出当前筛选 JSON",
+                    description: "保留全部字段",
+                    icon: "copy",
+                    onSelect: handleExportFilteredJson,
+                  },
+                ]}
+                menuLabel="更多导出选项"
+                disabled={!canExport}
+              />
+            ) : null}
+            {morePlan.inlineItem ? <ToolbarInlineAction item={morePlan.inlineItem} /> : null}
+            <ToolbarMoreSheet
+              open={moreOpen}
+              onOpenChange={setMoreOpen}
+              showTrigger={morePlan.showMore}
+              triggerRef={moreTriggerRef}
+              triggerBadge={activeToolbarFilterCount}
+              label={
+                activeToolbarFilterCount > 0
+                  ? `更多操作，${activeToolbarFilterCount} 项筛选已生效`
+                  : "更多操作"
+              }
+              title="更多操作"
+              summary={toolbarSummary}
+              onBeforeOpen={resetOverlays}
+              items={morePlan.moreItems}
+            >
+                {cardView && capabilities.sorting ? (
+                  <div className="toolbar-sheet-section">
+                    <label className="toolbar-sheet-section-label" htmlFor="demo-card-sort">
+                      排序
+                    </label>
+                    <select
+                      id="demo-card-sort"
+                      className="select toolbar-sheet-select"
+                      aria-label="排序"
+                      value={`${sort.key}:${sort.order}`}
+                      onChange={(event) => handleCardSortChange(event.target.value)}
+                    >
+                      {DEMO_COLUMNS.filter((column) => column.sortKey).flatMap((column) => [
+                        <option key={`${column.key}:asc`} value={`${column.key}:asc`}>
+                          {column.label}（升序）
+                        </option>,
+                        <option key={`${column.key}:desc`} value={`${column.key}:desc`}>
+                          {column.label}（降序）
+                        </option>,
+                      ])}
+                    </select>
+                  </div>
+                ) : null}
+                {cardView ? (
+                  <div className="toolbar-sheet-section">
+                    <span className="toolbar-sheet-section-label">卡片显示</span>
+                    <CardDisplayModeToggle
+                      value={cardDisplayMode}
+                      onChange={handleCardDisplayModeChange}
+                      className="toolbar-sheet-view-switch"
+                    />
+                  </div>
+                ) : null}
+                {!inlineViewSwitch && capabilities.cardView ? (
+                  <div className="toolbar-sheet-section">
+                    <span className="toolbar-sheet-section-label">列表视图</span>
+                    <ViewModeToggle
+                      value={effectiveViewMode}
+                      onChange={handleViewModeChange}
+                      className="toolbar-sheet-view-switch"
+                    />
+                  </div>
+                ) : null}
+            </ToolbarMoreSheet>
           </div>
-        ) : null}
-        <div className="demo-toolbar-actions">
-          {sort.key !== DEFAULT_SORT.key || sort.order !== DEFAULT_SORT.order ? (
-            <button
-              className="btn btn-secondary"
-              type="button"
-              onClick={() => {
-                setSort(DEFAULT_SORT);
-                setPage(1);
-              }}
-            >
-              <Icon name="rotate" size={14} /> 重置排序
-            </button>
-          ) : null}
-          {inlineCondition ? (
-            <button
-              ref={conditionTriggerRef}
-              className="btn btn-secondary"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={conditionOpen}
-              onClick={() => {
-                if (conditionOpen) closeConditionPanel("close");
-                else openConditionPanel();
-              }}
-            >
-              <Icon name="filter" size={14} /> 条件筛选
-              {conditionState.conditions.length > 0 ? (
-                <span className="filter-trigger-count" aria-hidden="true">
-                  {conditionState.conditions.length}
-                </span>
-              ) : null}
-            </button>
-          ) : null}
-          {inlineDisplay ? (
-            <button
-              ref={displayTriggerRef}
-              className="btn btn-secondary"
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={displayOpen}
-              onClick={() => {
-                if (displayOpen) {
-                  setDisplayOpen(false);
-                  return;
-                }
-                openDisplayPanel();
-              }}
-            >
-              <Icon name="columns" size={14} /> 显示选项
-            </button>
-          ) : null}
-          {inlineBulkAction ? (
-            <BulkActionTrigger
-              buttonRef={bulkInlineTriggerRef}
-              controlsId={bulkBarId}
-              expanded={bulkMode.batchActive}
-              className="btn btn-secondary"
-              onClick={() => bulkMode.open("inline")}
-            />
-          ) : null}
-          {inlineViewSwitch ? (
-            <ViewModeToggle value={effectiveViewMode} onChange={handleViewModeChange} />
-          ) : null}
-          {inlineExport ? (
-            <SplitButton
-              label="导出筛选结果 CSV"
-              icon="fileDown"
-              onPrimary={handleExportFilteredCsv}
-              items={[
-                {
-                  id: "csv",
-                  label: "导出当前筛选 CSV",
-                  description: `共 ${filteredItems.length} 条`,
-                  icon: "fileDown",
-                  onSelect: handleExportFilteredCsv,
-                },
-                {
-                  id: "json",
-                  label: "导出当前筛选 JSON",
-                  description: "保留全部字段",
-                  icon: "copy",
-                  onSelect: handleExportFilteredJson,
-                },
-              ]}
-              menuLabel="更多导出选项"
-              disabled={!canExport}
-            />
-          ) : null}
-          {morePlan.inlineItem ? <ToolbarInlineAction item={morePlan.inlineItem} /> : null}
-          <ToolbarMoreSheet
-            open={moreOpen}
-            onOpenChange={setMoreOpen}
-            showTrigger={morePlan.showMore}
-            triggerRef={moreTriggerRef}
-            triggerBadge={activeToolbarFilterCount}
-            label={
-              activeToolbarFilterCount > 0
-                ? `更多操作，${activeToolbarFilterCount} 项筛选已生效`
-                : "更多操作"
-            }
-            title="更多操作"
-            summary={toolbarSummary}
-            onBeforeOpen={resetOverlays}
-            items={morePlan.moreItems}
-          >
-              {cardView && capabilities.sorting ? (
-                <div className="toolbar-sheet-section">
-                  <label className="toolbar-sheet-section-label" htmlFor="demo-card-sort">
-                    排序
-                  </label>
-                  <select
-                    id="demo-card-sort"
-                    className="select toolbar-sheet-select"
-                    aria-label="排序"
-                    value={`${sort.key}:${sort.order}`}
-                    onChange={(event) => handleCardSortChange(event.target.value)}
-                  >
-                    {DEMO_COLUMNS.filter((column) => column.sortKey).flatMap((column) => [
-                      <option key={`${column.key}:asc`} value={`${column.key}:asc`}>
-                        {column.label}（升序）
-                      </option>,
-                      <option key={`${column.key}:desc`} value={`${column.key}:desc`}>
-                        {column.label}（降序）
-                      </option>,
-                    ])}
-                  </select>
-                </div>
-              ) : null}
-              {cardView ? (
-                <div className="toolbar-sheet-section">
-                  <span className="toolbar-sheet-section-label">卡片显示</span>
-                  <CardDisplayModeToggle
-                    value={cardDisplayMode}
-                    onChange={handleCardDisplayModeChange}
-                    className="toolbar-sheet-view-switch"
-                  />
-                </div>
-              ) : null}
-              {!inlineViewSwitch && capabilities.cardView ? (
-                <div className="toolbar-sheet-section">
-                  <span className="toolbar-sheet-section-label">列表视图</span>
-                  <ViewModeToggle
-                    value={effectiveViewMode}
-                    onChange={handleViewModeChange}
-                    className="toolbar-sheet-view-switch"
-                  />
-                </div>
-              ) : null}
-          </ToolbarMoreSheet>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {hasActiveFilters ? (
         <div className="chips-row demo-chips-row" aria-label="生效筛选">
@@ -1413,6 +1479,7 @@ export function App() {
                 targetRef={scrollRef}
                 horizontalLabel="横向滚动条目列表"
                 verticalLabel="纵向滚动条目列表"
+                showTrack={showScrollbarTrack}
               />
             </div>
           ) : (
@@ -1451,7 +1518,11 @@ export function App() {
             footerRef={setStickyFooterElement}
             scrollbar={
               capabilities.proxyScrollbar && !cardView && !overlayViewportActive ? (
-                <TableScrollbar targetRef={scrollRef} label="横向滚动条目列表" />
+                <TableScrollbar
+                  targetRef={scrollRef}
+                  label="横向滚动条目列表"
+                  showTrack={showScrollbarTrack}
+                />
               ) : null
             }
             summary={

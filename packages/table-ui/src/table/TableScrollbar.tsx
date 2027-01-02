@@ -5,6 +5,8 @@ export interface TableScrollbarProps {
   targetRef: RefObject<HTMLElement | null>;
   /** 代理滚动区域的可访问名称。 */
   label: string;
+  /** 是否显示轨道底色；关闭后仅保留原生滑块并保留占位高度，默认 true。 */
+  showTrack?: boolean;
 }
 
 interface ScrollbarMetrics {
@@ -20,7 +22,7 @@ function overflowing({ scrollWidth, clientWidth }: ScrollbarMetrics): boolean {
  * 吸底横向滚动条代理：跟随 `.table-scroll` 的横向溢出显隐并双向同步 scrollLeft。
  * 原生横向条位于整张表底部，页面滚到表格中部时不可达；代理条放在吸底表尾顶部。
  */
-export function TableScrollbar({ targetRef, label }: TableScrollbarProps) {
+export function TableScrollbar({ targetRef, label, showTrack = true }: TableScrollbarProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [metrics, setMetrics] = useState<ScrollbarMetrics>({ scrollWidth: 0, clientWidth: 0 });
   const visible = overflowing(metrics);
@@ -81,7 +83,11 @@ export function TableScrollbar({ targetRef, label }: TableScrollbarProps) {
   }, [visible, targetRef]);
 
   return (
-    <div className="table-scrollbar" hidden={!visible}>
+    <div
+      className="table-scrollbar"
+      hidden={!visible}
+      data-track={showTrack ? undefined : "hidden"}
+    >
       <section
         ref={trackRef}
         className="table-scrollbar-track"

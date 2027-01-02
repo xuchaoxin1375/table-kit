@@ -26,6 +26,7 @@ describe("TABLE_PRESETS", () => {
         "stickyFooter",
         "tableStates",
         "horizontalScroll",
+        "proxyScrollbar",
       ],
     });
     expect(resolveTablePreset("action").chain).toEqual(["basic", "lookup", "action"]);
@@ -45,6 +46,8 @@ describe("TABLE_PRESETS", () => {
     expect(workbench.capabilities).toContain("displayPanel");
     expect(workbench.capabilities).toContain("overlayScrollbars");
     expect(hasTableCapability("basic", "selection")).toBe(false);
+    expect(hasTableCapability("basic", "proxyScrollbar")).toBe(true);
+    expect(hasTableCapability("lookup", "proxyScrollbar")).toBe(true);
     expect(hasTableCapability("lookup", "columnFilter")).toBe(true);
     expect(hasTableCapability("action", "bulkSelectionScope")).toBe(true);
     expect(hasTableCapability("workbench", "dualFilter")).toBe(true);

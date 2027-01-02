@@ -82,6 +82,7 @@ import { Icon } from "table-kit-ui";
 import { SplitButton } from "table-kit-ui";
 import { buildDemoCardFields, compactCardDetailKeys, DEMO_CARD_DETAILED_KEYS } from "./card-fields.js";
 import { DemoCards } from "./DemoCards.js";
+import { EffectConfig, type DemoEffectItem } from "./EffectConfig.js";
 import { DemoTable, type DemoCapabilities } from "./DemoTable.js";
 import {
   DEMO_COLUMN_OPTIONS,
@@ -258,6 +259,7 @@ export function App() {
   const [columnFilterOpen, setColumnFilterOpen] = useState<DemoFilterKey | null>(null);
   const [groupFilterOpen, setGroupFilterOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
+  const [effectConfigOpen, setEffectConfigOpen] = useState(false);
   const [statusHelpOpen, setStatusHelpOpen] = useState(false);
   const [sort, setSort] = useState<DemoSort>(DEFAULT_SORT);
   const [page, setPage] = useState(1);
@@ -275,6 +277,7 @@ export function App() {
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const conditionTriggerRef = useRef<HTMLButtonElement>(null);
   const displayTriggerRef = useRef<HTMLButtonElement>(null);
+  const effectTriggerRef = useRef<HTMLButtonElement>(null);
   const bulkInlineTriggerRef = useRef<HTMLButtonElement>(null);
   const scopeTriggerRef = useRef<HTMLButtonElement>(null);
   const bulkBarId = useId();
@@ -485,8 +488,19 @@ export function App() {
     setColumnFilterOpen(null);
     setGroupFilterOpen(false);
     setDisplayOpen(false);
+    setEffectConfigOpen(false);
     setScopeOpen(false);
     setContextMenu(null);
+  }
+
+  function handleEffectConfigOpenChange(open: boolean) {
+    if (open) {
+      resetOverlays();
+      setMoreOpen(false);
+      setEffectConfigOpen(true);
+      return;
+    }
+    setEffectConfigOpen(false);
   }
 
   function openSelectionScope(trigger: HTMLButtonElement | null) {
@@ -516,6 +530,7 @@ export function App() {
     setColumnFilterOpen(null);
     setGroupFilterOpen(false);
     setDisplayOpen(false);
+    setEffectConfigOpen(false);
     setScopeOpen(false);
     setContextMenu(null);
   }
@@ -554,6 +569,7 @@ export function App() {
     setColumnFilterOpen(null);
     setGroupFilterOpen(false);
     setDisplayOpen(false);
+    setEffectConfigOpen(false);
     const draft = createFilterConditionDraft(conditionState, DEMO_CONDITION_SPEC);
     setConditionDraft(draft);
     setConditionFocusId(focusIndex !== undefined ? (draft.conditions[focusIndex]?.id ?? null) : null);
@@ -579,6 +595,7 @@ export function App() {
     setConditionOpen(false);
     setColumnFilterOpen(null);
     setGroupFilterOpen(false);
+    setEffectConfigOpen(false);
     setDisplayOpen(true);
   }
 
@@ -601,6 +618,7 @@ export function App() {
     setConditionOpen(false);
     setGroupFilterOpen(false);
     setDisplayOpen(false);
+    setEffectConfigOpen(false);
     activeColumnAnchorRef.current = filterButtonRefs.current[field] ?? null;
     setColumnFilterOpen(field);
   }
@@ -644,6 +662,7 @@ export function App() {
     setConditionOpen(false);
     setColumnFilterOpen(null);
     setDisplayOpen(false);
+    setEffectConfigOpen(false);
     setGroupFilterOpen(true);
   }
 
@@ -879,6 +898,49 @@ export function App() {
 
   const activeTier = TIER_INFO.find((item) => item.key === tier) ?? TIER_INFO[TIER_INFO.length - 1]!;
   const pageStyle = { "--sticky-footer-height": `${stickyFooterHeight}px` } as CSSProperties;
+  const effectItems: DemoEffectItem[] = [
+    ...(capabilities.overlayScrollbars
+      ? [
+          {
+            id: "overlay-viewport",
+            label: "独立滚动视口",
+            description: "表头吸顶，提供右侧纵向与底部横向常驻滚动条。",
+            disabledReason: "卡片视图不启用独立滚动视口，切回表格视图后可调整。",
+            checked: overlayViewportEnabled,
+            disabled: cardView,
+            onChange: setOverlayViewportEnabled,
+          },
+        ]
+      : []),
+    {
+      id: "glass",
+      label: "毛玻璃",
+      description: "为演示页与共享浮层启用毛玻璃背景。",
+      checked: glassEnabled,
+      onChange: setGlassEnabled,
+    },
+    {
+      id: "scrollbar-track",
+      label: "显示滚动条轨道",
+      description: "显示轨道底色、边框与步进箭头；关闭后仅保留滑块。",
+      disabledReason: "卡片视图不挂载表格滚动条，切回表格视图后可调整。",
+      checked: showScrollbarTrack,
+      disabled: cardView,
+      onChange: setShowScrollbarTrack,
+    },
+    ...(capabilities.selection
+      ? [
+          {
+            id: "selection-column",
+            label: "常驻显示选择列",
+            description: "开启后表头与行复选框始终显示；关闭时按需显示，不保留空列。",
+            checked: selectionColumnMode === "reserved",
+            onChange: (checked: boolean) =>
+              setSelectionColumnMode(checked ? "reserved" : "on-demand"),
+          },
+        ]
+      : []),
+  ];
   const guideReason = bulkGuideDisabledReason("条目");
   const bulkActions: BulkActionMenuItem[] = [
     {
@@ -1073,6 +1135,7 @@ export function App() {
   const hasCardMoreSections = cardView || (!inlineViewSwitch && capabilities.cardView);
   const morePlan = planToolbarOverflow(moreItems, hasCardMoreSections);
   const toolbarSummary = `第 ${total === 0 ? 0 : start + 1}–${Math.min(start + pageSize, total)} 条，共 ${total} 条`;
+  const footerCompactSummary = `${total === 0 ? 0 : start + 1}–${Math.min(start + pageSize, total)} / ${total}`;
   const sortChanged = sort.key !== DEFAULT_SORT.key || sort.order !== DEFAULT_SORT.order;
   const hasToolbarContent =
     capabilities.search ||
@@ -1125,13 +1188,25 @@ export function App() {
 
   return (
     <main className={`demo-page${glassEnabled ? " is-glass" : ""}`} style={pageStyle}>
-      <header className="demo-header">
-        <div>
-          <h1>表格工作台基线 · 组件复用综合案例</h1>
-          <p className="demo-subtitle">
-            同一套共享原语演示从基础表到完整工作台的四档裁剪；切换档位只装配所需能力，不创建另一套近似组件。
-          </p>
+      <header className="demo-page-header">
+        <div className="demo-page-header-inner">
+          <h1 className="demo-page-title">
+            <span>表格工作台基线</span>
+            <span className="demo-page-title-tail"> · 组件复用综合案例</span>
+          </h1>
+          <EffectConfig
+            open={effectConfigOpen}
+            onOpenChange={handleEffectConfigOpenChange}
+            items={effectItems}
+            narrow={isNarrow}
+            triggerRef={effectTriggerRef}
+          />
         </div>
+      </header>
+      <div className="demo-header">
+        <p className="demo-subtitle">
+          同一套共享原语演示从基础表到完整工作台的四档裁剪；切换档位只装配所需能力，不创建另一套近似组件。
+        </p>
         <div className="demo-controls">
           <div
             className={`demo-tier-switch${glassEnabled ? " glass-panel" : ""}`}
@@ -1150,65 +1225,6 @@ export function App() {
               </button>
             ))}
           </div>
-          {capabilities.overlayScrollbars ? (
-            <button
-              className="btn btn-secondary btn-sm"
-              type="button"
-              aria-pressed={overlayViewportActive}
-              disabled={cardView}
-              title={
-                cardView
-                  ? "卡片视图不启用表格独立滚动视口"
-                  : "切换表格独立滚动视口：表头吸顶、右侧纵向与底部横向常驻滚动条"
-              }
-              onClick={() => setOverlayViewportEnabled((enabled) => !enabled)}
-            >
-              <Icon name="table" size={14} /> 独立滚动视口：{overlayViewportActive ? "开" : "关"}
-            </button>
-          ) : null}
-          <button
-            className="btn btn-secondary btn-sm"
-            type="button"
-            aria-pressed={glassEnabled}
-            title="切换演示页与共享浮层的毛玻璃效果"
-            onClick={() => setGlassEnabled((enabled) => !enabled)}
-          >
-            <Icon name="wand" size={14} /> 毛玻璃：{glassEnabled ? "开" : "关"}
-          </button>
-          <button
-            className="btn btn-secondary btn-sm"
-            type="button"
-            aria-pressed={showScrollbarTrack}
-            disabled={cardView}
-            title={
-              cardView
-                ? "卡片视图不挂载表格滚动条"
-                : "切换滚动条轨道底色、边框与步进箭头；关闭后仅保留滑块"
-            }
-            onClick={() => setShowScrollbarTrack((visible) => !visible)}
-          >
-            <Icon name="eye" size={14} /> 滚动条轨道：{showScrollbarTrack ? "显示" : "隐藏"}
-          </button>
-          {capabilities.selection ? (
-            <button
-              className="btn btn-secondary btn-sm"
-              type="button"
-              aria-pressed={selectionColumnMode === "reserved"}
-              title={
-                selectionColumnMode === "on-demand"
-                  ? "当前按需显示选择列：默认不占 44px 空列，悬停行/表头时首列内容局部右移并临时显示复选框，进入批量操作后出现正式选择列；点击切换为常驻保留"
-                  : "当前常驻保留 44px 选择列：表头与行复选框始终显示；点击切换为按需显示"
-              }
-              onClick={() =>
-                setSelectionColumnMode((mode) =>
-                  mode === "on-demand" ? "reserved" : "on-demand",
-                )
-              }
-            >
-              <Icon name="checkSquare" size={14} /> 选择列：
-              {selectionColumnMode === "on-demand" ? "按需" : "常驻"}
-            </button>
-          ) : null}
           <label className="demo-state-select">
             <span>数据状态</span>
             <select
@@ -1228,7 +1244,7 @@ export function App() {
           <span>典型场景：</span>
           {activeTier.scenario}
         </p>
-      </header>
+      </div>
 
       {hasToolbarContent ? (
         <section
@@ -1571,9 +1587,10 @@ export function App() {
                 第 {total === 0 ? 0 : start + 1}–{Math.min(start + pageSize, total)} 条，共 {total} 条
               </>
             }
+            compactSummary={footerCompactSummary}
             pageSize={{
               value: pageSize,
-              options: [5, 10, 20, 25],
+              options: [5, 10, 20, 25, 50, 100],
               onChange: (next) => {
                 setPageSize(next);
                 setPage(1);

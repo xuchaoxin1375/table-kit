@@ -35,6 +35,12 @@ import "table-kit-ui/styles.css";
 - 深色令牌默认通过 `:where(:root[data-theme="dark"])` 提供；在 `<html>` 上设置 `data-theme="dark"` 即可启用，也可以自行映射宿主主题令牌。
 - 包内样式包含少量基础排版与表格类名契约；宿主只需引入一次，不要复制组件样式。
 
+### 表尾与分页
+
+- `TableFooter` 组合摘要、每页条数与 `TablePagination`；≤640px 自动收为单行：摘要使用 `compactSummary`（省略时沿用 `summary`，过长时单行省略，完整摘要仍显示在弹层）+ 上一页 / 页码入口 / 下一页。
+- 每页条数与页码跳转进入 `TablePagination` 的底部弹层（复用 `FilterBottomSheet`）：跳页输入校验；每页条数使用弹层内的锚定气泡选项面板，列出 `pageSize.options` 预设并标出当前项，宽度跟随触发按钮并夹在弹层边界内，空间不足时上翻且选项区可滚动，追加“自定义…”项展开数字输入与应用按钮，当前值不在预设中时显示为自定义项；`pageSize.allowCustom`（默认 `true`）关闭自定义输入，`pageSize.min`（默认 `1`）与 `pageSize.max`（可选）限定自定义范围，非法值内联提示并保留输入；Esc 先关闭气泡再关闭弹层，遮罩关闭与关闭后焦点回退，641px 起保持完整表尾。
+- `TableFooter` 通过内部上下文向 `TablePagination` 提供摘要与每页条数，宿主无需重复传参；自定义分页插槽不触发单行收纳。
+
 ### 图标
 
 默认使用包内静态 `Icon`。宿主可通过 `IconProvider` 注入自己的图标系统：
@@ -53,6 +59,7 @@ import { IconProvider } from "table-kit-ui";
 
 - **轻量横向代理条**：`TableScrollbar` 放在 `TableFooter` 顶部 `scrollbar` 槽位，根据 `.table-scroll` 的横向溢出显隐并双向同步 `scrollLeft`。它只处理横向；宿主需隐藏原始 `.table-scroll` 的原生横向滚动条（例如给滚动容器加自定义类并设置 `scrollbar-width: none` 与 `::-webkit-scrollbar { display: none }`），避免出现两条横向滚动条。
 - **独立滚动视口**：需要表头吸顶、横向与右侧纵向滚动条常驻且不被吸底表尾/批量条遮挡时，使用 `.table-card.table-viewport-card` > `.table-scroll-frame` > `.table-scroll` 结构并挂载 `TableOverlayScrollbars`。组件提供 16px 横向/纵向槽、步进箭头、滑块拖动与无溢出满轨淡显，自动将横向槽挂到同卡片 `TableFooter` 的 `.table-footer-scrollbar` 槽位（无表尾时回退到滚动区下方一行），按表头/粘性列写入 inset，并将 `--table-scroll-max-height` 写入卡片；`.table-viewport-card .table-scroll` 会隐藏原生滚动条。
+- **滚动衔接**：独立滚动视口 `.table-scroll` 的纵向使用 `overscroll-behavior-y: auto`，内部滚到顶或底后继续滑动会把剩余滚动交给外层页面；横向保持 `overscroll-behavior-x: contain`，不会带动页面横向滚动。
 - **轨道显示开关**：两个组件均支持 `showTrack?: boolean`（默认 `true`）。`showTrack={false}` 时隐藏轨道底色、边框与两端步进箭头，仅保留滑块；`TableScrollbar` 保留原生滑块与占位高度，`TableOverlayScrollbars` 保留 16px 槽位与拖动/点击交互，避免布局跳动。
 - 两种模式互斥，不要同时挂载 `TableScrollbar` 与 `TableOverlayScrollbars`；卡片视图不要渲染表格滚动条槽位。滚动条槽与箭头 `tabIndex={-1}`，键盘滚动仍由带 `tabIndex={0}` 与可访问名称的 `.table-scroll` 承担。
 

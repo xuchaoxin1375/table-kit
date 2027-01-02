@@ -14,6 +14,7 @@ export function FilterBottomSheet({
   className,
   initialFocusRef,
   footer,
+  layer,
   onClose,
   onEscapeRequest,
   closing = false,
@@ -26,6 +27,8 @@ export function FilterBottomSheet({
   className?: string;
   initialFocusRef?: RefObject<HTMLElement | null>;
   footer?: ReactNode;
+  /** 渲染在弹窗内、正文滚动区之上的浮层插槽（如锚定气泡），不受正文滚动裁切。 */
+  layer?: ReactNode;
   onClose: (reason: FilterSheetCloseReason) => void;
   onEscapeRequest?: () => boolean;
   closing?: boolean;
@@ -145,6 +148,7 @@ export function FilterBottomSheet({
       </div>
       <div className="filter-sheet-body">{children}</div>
       {footer ? <div className="filter-sheet-footer">{footer}</div> : null}
+      {layer}
     </dialog>
   );
 }

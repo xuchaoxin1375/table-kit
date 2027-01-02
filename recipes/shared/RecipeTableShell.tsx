@@ -6,6 +6,7 @@ import {
   FillerHeaderCell,
   ResizableColgroup,
   TableFooter,
+  type TableFooterPageSize,
   TablePagination,
 } from "table-kit-ui";
 
@@ -40,10 +41,12 @@ export interface RecipeTableShellProps<K extends string> {
   toolbar?: ReactNode;
   overlay?: ReactNode;
   summary: ReactNode;
+  /** 窄屏单行表尾的短摘要；省略时沿用 summary，完整摘要仍显示在分页弹层。 */
+  compactSummary?: ReactNode;
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  pageSize?: { value: number; options: readonly number[]; onChange: (size: number) => void };
+  pageSize?: TableFooterPageSize;
   scrollbar?: ReactNode;
   footerRef?: Ref<HTMLDivElement>;
   empty?: ReactNode;
@@ -74,6 +77,7 @@ export function RecipeTableShell<K extends string>({
   toolbar,
   overlay,
   summary,
+  compactSummary,
   page,
   totalPages,
   onPageChange,
@@ -161,6 +165,7 @@ export function RecipeTableShell<K extends string>({
       <TableFooter
         footerRef={footerRef}
         summary={summary}
+        compactSummary={compactSummary}
         pageSize={pageSize}
         scrollbar={scrollbar}
         pagination={

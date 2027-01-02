@@ -46,7 +46,7 @@
 - 默认能力：`sorting`、`columnResize`、`pagination`、`stickyFooter`、`tableStates`、`horizontalScroll`、`proxyScrollbar`。
 - 组合原语：`ResizableColgroup`、`ColumnResizer`、`FillerHeaderCell`、`FillerBodyCell`、`TableFooter` 顶部滚动条槽位、`TablePagination`、`TableScrollbar`。
 - 不实例化：选择列、批量状态、批量浮条、显示选项、列顺序拖动、筛选浮层、右键菜单、导出、独立滚动视口。
-- 宿主接线：行数据与稳定 ID、排序列配置与 `aria-sort`、列宽偏好存储键、分页状态与回调、隐藏原生横向滚动条并按需传入 `showTrack`。
+- 宿主接线：行数据与稳定 ID、排序列配置与 `aria-sort`、列宽偏好存储键、分页状态与回调、隐藏原生横向滚动条并按需传入 `showTrack`；窄屏表尾可传 `compactSummary` 短摘要（省略时沿用 `summary` 并单行省略，完整摘要仍显示在分页弹层），每页条数预设放在 `pageSize.options`，自定义输入可用 `allowCustom`/`min`/`max` 控制。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";

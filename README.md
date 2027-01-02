@@ -61,7 +61,8 @@ const preset = resolveTablePreset("action");
 - 组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。
 - 样式使用语义 CSS 自定义属性与共享玻璃预设；宿主通过覆盖令牌映射到自身设计系统。
 - 条件筛选原语 `FilterConditionsPanel`、`FilterConditionChips` 及其核心模型支持自定义操作符联合类型（默认 10 种操作符，宿主可仅使用 `contains`/`equals`/`startsWith`/`endsWith` 等子集），并提供 `describeValueHint` 与 `summarizeCondition` 回调承载宿主字段语义。
-- 滚动条：基础、查找与操作档在表尾顶部使用 `TableScrollbar` 轻量横向代理条（宿主需隐藏原生横向滚动条），工作台档使用 `TableOverlayScrollbars` 配合 `.table-card.table-viewport-card`、`.table-scroll-frame` 与 `.table-scroll` 提供横向与右侧纵向常驻滚动条，包含步进箭头、无溢出满轨淡显、表尾/批量条避让与视口高度预算。两者都支持 `showTrack={false}` 隐藏轨道底色、边框与箭头（独立视口保留 16px 槽位占位，仅保留滑块）。两种模式互斥，不要同时挂载，卡片视图不挂载表格滚动条。
+- 滚动条：基础、查找与操作档在表尾顶部使用 `TableScrollbar` 轻量横向代理条（宿主需隐藏原生横向滚动条），工作台档使用 `TableOverlayScrollbars` 配合 `.table-card.table-viewport-card`、`.table-scroll-frame` 与 `.table-scroll` 提供横向与右侧纵向常驻滚动条，包含步进箭头、无溢出满轨淡显、表尾/批量条避让与视口高度预算；独立滚动视口纵向滚到顶/底后继续滚动会带动页面滚动，横向仍限制在表格内。两者都支持 `showTrack={false}` 隐藏轨道底色、边框与箭头（独立视口保留 16px 槽位占位，仅保留滑块）。两种模式互斥，不要同时挂载，卡片视图不挂载表格滚动条。
+- 窄屏表尾与分页：`TableFooter` 与 `TablePagination` 组合时在 ≤640px 收为单行——左侧摘要（可用 `compactSummary` 提供短文案，省略时沿用 `summary` 并单行省略）、右侧上一页 / 页码入口 / 下一页；每页条数与页码跳转进入 `TablePagination` 复用的 `FilterBottomSheet` 底部弹层（含跳页校验、每页条数锚定气泡选项面板与“自定义…”条数输入、Esc/遮罩关闭与焦点回退；宿主可用 `pageSize.allowCustom` 关闭自定义，用 `min`/`max` 限定范围），641px 起保持完整表尾。`TableFooter` 通过内部上下文向 `TablePagination` 提供摘要与每页条数，宿主无需重复传参；自定义分页插槽不触发单行收纳。
 - 选择列与名称气泡：`shouldShowInlineSelection` + `SelectionReveal` 支持按需选择列——默认态不占 44px 空列，悬停行/表头或键盘聚焦时显示首列内联复选框并局部右移当前行首列内容，批量态切换为正式 `.col-check` 列；宿主在 `.table-card` 标注 `data-selection-column="reserved"` 时常驻保留 44px 列并始终显示表头/行复选框。`useRowActionBubble` + `RowActionBubble` 封装名称悬停/聚焦快捷操作气泡的延迟、键盘/触屏入口、右键菜单互斥与回焦，触发器按内容宽度收缩，气泡箭头紧贴名称右缘。
 - 下拉菜单：`SplitButton` 的尾部箭头默认在悬停约 150ms 后自动展开菜单（移入菜单保持、离开约 180ms 收起），带箭头旋转与菜单入场/退出过渡，点击/键盘展开仍会固定菜单；`useHoverOpenMenu` 可复用于其他同类菜单式下拉。
 - 二级菜单宽度：`AnchoredPopover` 与 `useAnchoredPopover` 支持 `widthMode="content"` 与 `minWidth`，按内容自然宽度收缩并夹在最大宽度与视口边界内；批量操作“更多”菜单、选择范围菜单、工具栏“更多”、名称操作气泡、`SplitButton` 下拉与操作说明气泡均按内容自适应，长摘要或长标签到达上限后再换行。`DisplayPanel` 的显示列以单一列表为每一列提供显示开关并显示已显示计数，不再拆分固定列/可选列分组（工作台示例全部列均可隐藏；宿主标记为固定或未列入可选列的列保持勾选并禁用）；列顺序以序号与固定/隐藏徽标配合带边框移动按钮，列宽分层展示范围与当前宽度，底栏为左侧恢复组与右侧完成按钮，操作说明通过信息按钮的气泡展开。
@@ -71,6 +72,7 @@ const preset = resolveTablePreset("action");
 [![工作台表档位样张：显示选项、条件筛选、独立滚动视口与吸底表尾](https://xuchaoxin1375.github.io/table-kit/showcase/demo-workbench.png)](https://xuchaoxin1375.github.io/table-kit/)
 
 - 在线示例：[四档表格演示](https://xuchaoxin1375.github.io/table-kit/)；源码位于 `apps/workbench`，推送 `main` 后由 GitHub Actions 构建并部署到 GitHub Pages。
+- 工作台示例页在吸顶页眉右侧提供“效果配置”入口：桌面打开锚定气泡、窄屏打开底部弹层，以语义化开关配置独立滚动视口、毛玻璃、滚动条轨道与选择列，禁用项保留当前值并说明原因。
 - 四档可复制模板位于 `recipes/shared/` 与 `recipes/{basic,lookup,action,workbench}/`，说明见 [四档表格 recipes](recipes/README.md)。
 - 样张与更新方式见 [示例样张](docs/assets/README.md)；`apps/workbench` 演示四档裁剪与组件接线，业务项目只复用包原语或对应 recipe，不复制演示数据与页面外壳。
 

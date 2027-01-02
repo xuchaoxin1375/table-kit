@@ -1,15 +1,25 @@
-import { type ReactNode, type Ref, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { collectPageSizeChoices } from "./page-size.js";
+import { TableFooterContext } from "./table-footer-context.js";
 
 export interface TableFooterPageSize {
   value: number;
   options: readonly number[];
   onChange: (size: number) => void;
   disabled?: boolean;
+  /** 窄屏分页弹层是否提供“自定义…”条数输入，默认 `true`；关闭后仅可选择 `options` 中的预设。 */
+  allowCustom?: boolean;
+  /** 自定义条数下限，默认 `1`。 */
+  min?: number;
+  /** 自定义条数上限；省略时不设组件级上限，由宿主按数据规模或接口约束校验。 */
+  max?: number;
 }
 
 export interface TableFooterProps {
   /** 左侧范围统计或摘要，允许传入文本或节点。 */
   summary: ReactNode;
+  /** 窄屏单行表尾使用的短摘要；省略时沿用 `summary`，过长会单行省略且完整摘要仍显示在分页弹层。 */
+  compactSummary?: ReactNode;
   /** 通常传入 `TablePagination`；也可在分页前使用 `children` 放置额外控件。 */
   pagination?: ReactNode;
   pageSize?: TableFooterPageSize;
@@ -43,9 +53,12 @@ function findScrollRoot(element: HTMLElement): HTMLElement | null {
  * 表格基础配套组件：吸底分页表尾。
  * 把可选横向滚动条槽位、范围统计、每页条数与 `TablePagination` 组合在同一容器中，
  * 页面只需提供数据与回调；是否吸底、高度测量与批量条停靠仍由宿主决定。
+ * 窄屏（≤640px）与 `TablePagination` 组合时自动收为单行，摘要可用 `compactSummary`
+ * 提供短文案，每页条数与页码跳转进入分页器复用的底部弹层。
  */
 export function TableFooter({
   summary,
+  compactSummary,
   pagination,
   pageSize,
   scrollbar,
@@ -56,6 +69,7 @@ export function TableFooter({
 }: TableFooterProps) {
   const localRef = useRef<HTMLDivElement>(null);
   const [stickyReady, setStickyReady] = useState(sticky);
+  const footerContext = useMemo(() => ({ summary, pageSize }), [summary, pageSize]);
 
   const setFooterElement = useCallback(
     (node: HTMLDivElement | null) => {
@@ -152,30 +166,41 @@ export function TableFooter({
   return (
     <div className={classes} ref={setFooterElement}>
       <div className="table-footer-scrollbar">{scrollbar}</div>
-      <div className="table-footer-main">
-        <span className="table-footer-summary">{summary}</span>
-        <div className="table-footer-actions">
-          {children}
-          {pageSize ? (
-            <label className="page-size">
-              每页
-              <select
-                className="select"
-                value={pageSize.value}
-                disabled={pageSize.disabled}
-                onChange={(event) => pageSize.onChange(Number(event.target.value))}
-              >
-                {pageSize.options.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
-          {pagination}
+      <TableFooterContext.Provider value={footerContext}>
+        <div className="table-footer-main">
+          <span className="table-footer-summary">
+            {compactSummary !== undefined ? (
+              <>
+                <span className="table-footer-summary-full">{summary}</span>
+                <span className="table-footer-summary-compact">{compactSummary}</span>
+              </>
+            ) : (
+              summary
+            )}
+          </span>
+          <div className="table-footer-actions">
+            {children}
+            {pageSize ? (
+              <label className="page-size">
+                每页
+                <select
+                  className="select"
+                  value={pageSize.value}
+                  disabled={pageSize.disabled}
+                  onChange={(event) => pageSize.onChange(Number(event.target.value))}
+                >
+                  {collectPageSizeChoices(pageSize.options, pageSize.value).map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            {pagination}
+          </div>
         </div>
-      </div>
+      </TableFooterContext.Provider>
     </div>
   );
 }

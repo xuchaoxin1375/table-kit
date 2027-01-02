@@ -8,6 +8,8 @@
 pnpm add table-kit-presets
 ```
 
+当前只提供 ESM 构建；命令以 pnpm 为例，也可使用 `npm install table-kit-presets`。与 `table-kit-core`、`table-kit-ui` 同版本发布，直接安装 `table-kit-core` 时请保持版本一致。
+
 ### 使用
 
 ```ts

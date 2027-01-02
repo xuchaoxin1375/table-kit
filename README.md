@@ -10,15 +10,19 @@
 
 ### 包与目录
 
-| 路径 | 职责 |
-| --- | --- |
-| `packages/table-core` | 纯 TypeScript 逻辑与类型：选择作用域、批量模式、分页、列宽几何、偏好迁移、筛选模型、工具栏分档、气泡定位、能力清单类型 |
-| `packages/table-ui` | 受控 React 组件与 CSS 自定义属性样式：表格原语、列宽把手、表尾分页、批量浮条、选择范围菜单、筛选面板、锚定气泡、右键菜单、显示选项、卡片视图 |
-| `packages/table-presets` | 基础表 / 查找表 / 操作表 / 工作台表四档能力清单与继承解析 |
-| `apps/workbench` | 可运行示例宿主，演示四档裁剪与组件接线，并部署为在线示例 |
-| `recipes` | 四档页面级可复制组装模板与宿主接线说明 |
+公开到 npm 的是三个独立包：`table-kit-core`、`table-kit-ui` 与 `table-kit-presets`。它们在同一个 pnpm workspace 中一起发布到同一版本，但各自拥有独立的 manifest、README、LICENSE 与导出入口；根包 `table-kit` 为私有 workspace，不发布，`apps/workbench` 与 `recipes` 也不发布。`table-kit-ui` 与 `table-kit-presets` 精确依赖同版本的 `table-kit-core`，同时直接安装 `table-kit-core` 时请保持版本一致。
 
-### 开始使用
+| npm 包 | 仓库路径 | 职责 | 依赖 |
+| --- | --- | --- | --- |
+| `table-kit-core` | `packages/table-core` | 纯 TypeScript 逻辑与类型：选择作用域、批量模式、分页、列宽几何、偏好迁移、筛选模型、工具栏分档、气泡定位、能力清单类型 | 无运行时依赖 |
+| `table-kit-ui` | `packages/table-ui` | 受控 React 组件与 CSS 自定义属性样式：表格原语、列宽把手、表尾分页、批量浮条、选择范围菜单、筛选面板、锚定气泡、右键菜单、显示选项、卡片视图 | `table-kit-core`；peerDependencies 为 `react@^19`、`react-dom@^19` |
+| `table-kit-presets` | `packages/table-presets` | 基础表 / 查找表 / 操作表 / 工作台表四档能力清单与继承解析 | `table-kit-core` |
+| 未发布 | `apps/workbench` | 可运行示例宿主，演示四档裁剪与组件接线，并部署为在线示例 | — |
+| 未发布 | `recipes` | 四档页面级可复制组装模板与宿主接线说明 | — |
+
+### 仓库开发
+
+以下步骤用于在本仓库内运行检查与示例；使用已发布 npm 包请直接查看下文“安装与使用”。
 
 环境要求：Node.js 24.x、pnpm 12.x。
 
@@ -39,11 +43,19 @@ pnpm --filter table-kit-workbench dev
 
 ### 安装与使用
 
-公开 npm 包为 `table-kit-core`、`table-kit-ui` 与 `table-kit-presets`：
+三个包各自独立安装与发布；同时使用三者时，把 `table-kit-core` 也作为直接依赖安装（命令以 pnpm 为例，`npm install` 使用相同包名）：
 
 ```bash
-pnpm add table-kit-ui table-kit-presets react@19 react-dom@19
+pnpm add table-kit-core table-kit-ui table-kit-presets react@19 react-dom@19
 ```
+
+只使用部分能力时可按需安装：
+
+- 仅纯逻辑：`pnpm add table-kit-core`
+- 仅 UI 原语：`pnpm add table-kit-ui react@19 react-dom@19`
+- 仅四档预设：`pnpm add table-kit-presets`
+
+直接导入 `table-kit-core` 时必须将它列为直接依赖，pnpm 的严格依赖布局不会把传递依赖暴露给项目代码。
 
 ```tsx
 import { resolveTablePreset } from "table-kit-presets";

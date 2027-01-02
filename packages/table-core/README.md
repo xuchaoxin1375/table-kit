@@ -8,6 +8,8 @@
 pnpm add table-kit-core
 ```
 
+当前只提供 ESM 构建；命令以 pnpm 为例，也可使用 `npm install table-kit-core`。
+
 ### 内容
 
 - 选择集合、批量模式、选择列显隐策略（`reserved` 常驻占位 / `on-demand` 批量态按需渲染与默认态首列内联复选框）与选择作用域汇总

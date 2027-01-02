@@ -6,17 +6,57 @@
 
 ### 安装
 
+仅使用 UI 原语：
+
 ```bash
-pnpm add table-kit-ui table-kit-presets react@19 react-dom@19
+pnpm add table-kit-ui react@19 react-dom@19
 ```
 
-`react` 与 `react-dom` 是 peerDependencies，由宿主提供；当前只提供 ESM 构建，请使用支持 `exports` 的打包器与 TypeScript `moduleResolution: "bundler"` 或 `"nodeNext"`。
+同时使用四档预设时再安装 `table-kit-presets`（命令以 pnpm 为例，`npm install` 使用相同包名）：
+
+```bash
+pnpm add table-kit-presets
+```
+
+`react` 与 `react-dom` 是 peerDependencies，由宿主提供；`table-kit-core` 会作为依赖自动安装，若代码直接导入它，请显式安装同版本的 `table-kit-core`。当前只提供 ESM 构建，请使用支持 `exports` 的打包器与 TypeScript `moduleResolution: "bundler"` 或 `"nodeNext"`。
 
 ### 快速开始
 
 ```tsx
 import { BulkActionBar, ResizableColgroup, TableFooter } from "table-kit-ui";
 import "table-kit-ui/styles.css";
+```
+
+最小分页表尾示例：
+
+```tsx
+import { useState } from "react";
+import { TableFooter, TablePagination } from "table-kit-ui";
+import "table-kit-ui/styles.css";
+
+export function PagedFooter() {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const start = (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, 100);
+
+  return (
+    <TableFooter
+      summary={`第 ${start}–${end} 条，共 100 条`}
+      compactSummary={`${start}–${end} / 100`}
+      pageSize={{ value: pageSize, options: [10, 20, 50], onChange: setPageSize }}
+      pagination={
+        <TablePagination
+          page={page}
+          totalPages={5}
+          label="条目分页"
+          onPageChange={setPage}
+        />
+      }
+      sticky={false}
+    />
+  );
+}
 ```
 
 根入口以及 `table-kit-ui/table`、`table-kit-ui/overlays`、`table-kit-ui/filters`、`table-kit-ui/ui`、`table-kit-ui/hooks` 子路径均可按需导入。
@@ -87,7 +127,7 @@ import { IconProvider } from "table-kit-ui";
 - 浮层与筛选：`AnchoredPopover`、`Dialog`、`FilterBottomSheet`、`FilterConditionsPanel`、`FilterConditionChips`、`ColumnFilterPopover`、`FilterGroupTabsPanel`、`ToolbarMoreSheet`、`RowContextMenu`、`RowActionBubble`、`DisplayPanel`
 - Hooks 与工具：`useTablePreferences`、`useBulkMode`、`useColumnAutoFit`、`useColumnOrderDrag`、`useHoverOpenMenu`、`useRowActionBubble`、`useToolbarTier`、`useViewMode`、`useCardDisplayMode`、`useStickyFooterHeight`
 
-组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。完整用法、四档能力清单与可复制模板见 [table-kit 仓库](https://github.com/xuchaoxin1375/table-kit)。
+组件只接收受控 props、插槽与回调；数据请求、URL 状态、权限、导出后端与业务字段留在宿主。完整 props、类型与默认值以包内 `dist/**/*.d.ts` 为准；四档能力清单、页面级组装模板与交互说明见 [四档表格 recipes](https://github.com/xuchaoxin1375/table-kit/blob/main/recipes/README.md) 与 [设计说明](https://github.com/xuchaoxin1375/table-kit/blob/main/docs/design/architecture.md)。
 
 ### 许可
 

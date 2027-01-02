@@ -1,6 +1,6 @@
 ## 变更记录
 
-### 未发布
+### 0.4.0 — 2027-01-02
 
 - `table-ui`：`TableFooter` 与 `TablePagination` 增加窄屏（≤640px）单行表尾：左侧摘要（新增 `compactSummary` 短摘要，省略时沿用 `summary` 并单行省略）+ 右侧上一页 / 页码入口 / 下一页；每页条数与页码跳转收进复用 `FilterBottomSheet` 的底部弹层，支持跳页校验、每页条数锚定气泡选项面板（列出预设并带“自定义…”条数输入，新增 `pageSize.allowCustom` 默认开启，`min`/`max` 限定范围，非法值内联提示）、Esc/遮罩关闭与关闭回焦，弹层内保留完整摘要；641px 起保持完整表尾，自定义分页插槽不触发单行收纳。
 - `table-core`：新增 `routeTableViewportScroll`，计算独立滚动视口纵向滚动在页面与表格内部之间的分配。
